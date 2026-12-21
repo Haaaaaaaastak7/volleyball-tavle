@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volleyballkamp</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f1f5f9; color: #172033; line-height: 1.6; }
+    header { background: #17365d; color: white; padding: 1.5rem; }
+    main { max-width: 760px; margin: 3rem auto; padding: 0 1rem; }
+    section { position: relative; background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 20px #17203314; }
+    .set-badge { position: absolute; top: .65rem; right: .65rem; min-width: 1.8rem; padding: .1rem .4rem; border-radius: 6px; background: #e2e8f0; color: #17365d; font-size: .9rem; font-weight: 700; text-align: center; }
+    .history-actions { display: flex; gap: .5rem; margin-top: 1rem; }
+    .history-actions button { min-width: 3rem; font-size: 1.3rem; padding: .35rem .8rem; }
+    .sport-picker { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1.5rem; }
+    .sport-picker select { font: inherit; padding: .6rem 1rem; border: 1px solid #64748b; border-radius: 8px; background: white; color: #172033; cursor: pointer; }
+    .counters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1rem; }
+    .winner { color: #176337; font-size: 1.5rem; font-weight: 800; margin: 0 0 .3rem; }
+    .winner:not([hidden]) { animation: appear .25s ease-out; }
+    .set-actions { margin-top: 1rem; }
+    .next-set { display: block; width: 100%; background: #176337; }
+    .next-set[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .winner:not([hidden]) { animation: none; } }
+    .setball { color: #176337; font-weight: 700; margin: 0 0 .3rem; }
+    .setball:not([hidden]) { animation: appear .25s ease-out; }
+    @keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .setball:not([hidden]) { animation: none; } }
+    .count.highlight { color: #ffdf00; background: #172033; border-radius: 6px; padding: 0 .4rem; width: fit-content; }
+    .count { font-size: 2rem; font-weight: bold; margin: 0 0 .5rem; }
+    h1, h2 { line-height: 1.2; }
+    button { background: #1758a8; color: white; border: 0; border-radius: 8px; padding: .75rem 1.2rem; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #e69c19; outline-offset: 3px; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    footer { text-align: center; padding: 1rem; }
+    .confetti-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 9999; }
+    .confetti-piece { position: absolute; top: -24px; width: 10px; height: 15px; opacity: 0; animation: confetti-fall var(--duration) var(--delay) ease-in forwards; }
+    @keyframes confetti-fall {
+      0% { opacity: 1; transform: translate(0, -20px) rotate(0deg); }
+      85% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--drift), 110vh) rotate(var(--spin)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .confetti-layer { display: none; } }
+    .match-clock { margin: 0 0 1.5rem; padding: 1rem; background: white; border-radius: 12px; box-shadow: 0 4px 20px #17203314; }
+    .clock-displays { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+    .clock-displays div { display: flex; flex-direction: column; }
+    .clock-displays strong { font-size: 1.8rem; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .clock-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .setup-link { color: white; }
+    [hidden] { display: none !important; }
+    .setup-card { max-width: 540px; margin: auto; padding: 2rem; background: white; border-radius: 16px; box-shadow: 0 4px 20px #17203314; }
+    .setup-card h1 { margin-top: 0; }
+    #setup-form { display: grid; gap: .75rem; }
+    #setup-form label { font-weight: 600; }
+    #setup-form input, #setup-form select { font: inherit; padding: .75rem; border: 1px solid #64748b; border-radius: 8px; background: white; color: #172033; }
+    #setup-form button { margin-top: .75rem; background: #176337; font-weight: 700; }
+    #resume-match { margin-top: 1rem; }
+    #back-setup { background: transparent; border: 1px solid white; }
+    section, .set-badge, button, .match-clock { border-radius: 12px; }
+    .serve-marker { display: inline-block; background: #176337; color: white; border-radius: 6px; padding: .15rem .55rem; font-weight: 700; font-size: .9rem; margin-bottom: .4rem; }
+    .set-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .set-actions .next-set { flex: 1 1 180px; width: auto; }
+    #save-match { flex: 1 1 140px; background: #1758a8; }
+    #open-archive, #archive-back { margin-top: .75rem; }
+    #archive-list { display: grid; gap: .75rem; }
+    #archive-list details { position: relative; padding: .75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+    #archive-list summary { cursor: pointer; font-weight: 700; padding-right: 2.75rem; }
+    #archive-list p { margin: .4rem 0; }
+    .delete-match { position: absolute; top: .45rem; right: .45rem; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; padding: .35rem; color: #b91c1c; background: transparent; }
+    .delete-match:hover { background: #fee2e2; }
+    .delete-match svg { width: 1.4rem; height: 1.4rem; }
+    .cup-card { max-width: none; }
+    #cup-form { display: grid; gap: .75rem; }
+    #cup-form label, #cup-group-fields label, #cup-qualifier-field label { font-weight: 600; }
+    #cup-form input, #cup-form select, #cup-form textarea { display: block; width: 100%; font: inherit; padding: .7rem; border: 1px solid #64748b; border-radius: 8px; background: white; color: #172033; }
+    #cup-form p { margin: 0; }
+    #cup-error, #cup-match-back { color: #b91c1c; }
+    #cup-to-setup, #cup-new, #open-cup { margin-top: .75rem; }
+    #cup-match-back { color: white; }
+    .cup-box { margin: 1rem 0; padding: 1rem; border: 1px solid #cbd5e1; border-radius: 12px; }
+    .cup-box h3 { margin: 0 0 .75rem; }
+    .cup-table-scroll { overflow-x: auto; }
+    .cup-box table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .cup-box th, .cup-box td { padding: .4rem; text-align: left; border-bottom: 1px solid #cbd5e1; }
+    .cup-fixture { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .65rem 0; border-bottom: 1px solid #e2e8f0; }
+    .cup-fixture strong { flex: 1 1 160px; }
+    .cup-fixture button { padding: .4rem .7rem; }
+    #cup-form #cup-placement { display: inline; width: auto; margin-right: .4rem; }
+    .forfeit-match { position: absolute; bottom: .5rem; right: .5rem; background: #fff; color: #a32323; border: 1px solid #a32323; padding: .2rem .4rem; font-size: .7rem; }
+    section:has(.forfeit-match) { padding-bottom: 2.8rem; }
+    .forfeit-match:hover { background: #fee2e2; }
+    #cup-schedule-fields, .cup-schedule-settings { border: 1px solid #cbd5e1; border-radius: 8px; padding: .75rem; margin: .75rem 0; }
+    #cup-schedule-fields { display: grid; gap: .5rem; }
+    .cup-schedule-settings form, .cup-schedule-settings label { display: grid; gap: .4rem; }
+    .cup-schedule-settings form { margin-top: .75rem; gap: .75rem; }
+    .cup-schedule-settings input, .cup-schedule-settings select, .cup-time input { font: inherit; padding: .35rem; border: 1px solid #64748b; border-radius: 6px; max-width: 100%; }
+    .cup-time { color: #334155; font-size: .9rem; }
+    .archive-tournament { position: relative; padding-right: 3rem; }
+  </style>
+</head>
+<body>
+  <header><strong>Volleyballkamp</strong><button type="button" id="back-setup" hidden>Kampoppsett</button><button type="button" id="cup-match-back" hidden>Til turnering</button></header>
+  <main>
+    <div id="setup-slide" class="setup-card">
+      <h1>Kampoppsett</h1>
+      <form id="setup-form">
+        <label for="type">Velg volleyballtype</label>
+        <select id="type">
+          <option value="sandvolleyball">Sandvolleyball (21 poeng)</option>
+          <option value="innevolleyball">Innevolleyball (25 poeng)</option>
+          <option value="teen">Teen (15 poeng)</option>
+        </select>
+        <label for="sett">Velg antall sett for vinner</label>
+        <select id="sett">
+          <option value="1">1</option><option value="2">2 (standard)</option>
+          <option value="3">3</option><option value="4">4</option>
+          <option value="5">5</option><option value="6">6</option>
+          <option value="7">7</option><option value="8">8</option>
+          <option value="9">9</option><option value="10">10</option>
+        </select>
+        <label for="team-name-1">Lag 1 Navn</label>
+        <input id="team-name-1" type="text" placeholder="Lag 1" maxlength="60">
+        <label for="team-name-2">Lag 2 Navn</label>
+        <input id="team-name-2" type="text" placeholder="Lag 2" maxlength="60">
+        <label for="first-server">Hvem starter med serv?</label>
+        <select id="first-server">
+          <option value="0">Lag 1</option>
+          <option value="1">Lag 2</option>
+        </select>
+        <button type="submit">Start kamp</button>
+      </form>
+      <button type="button" id="resume-match" hidden>Fortsett lagret kamp</button>
+      <button type="button" id="open-archive">Lagrede kamper</button>
+      <button type="button" id="open-cup">Turnering</button>
+
+    </div>
+    <div id="archive-slide" class="setup-card" hidden>
+      <h1>Lagrede kamper</h1>
+      <button type="button" id="import-cup">Importer turnering</button>
+      <input id="import-cup-file" type="file" accept=".json,application/json" hidden>
+      <p id="archive-empty">Ingen kamper er lagret ennå.</p>
+      <div id="archive-list"></div>
+      <p id="archive-status" role="status"></p>
+      <button type="button" id="archive-back">Tilbake</button>
+    </div>
+    <div id="cup-slide" class="setup-card cup-card" hidden>
+      <h1>Turnering</h1>
+      <form id="cup-form">
+        <label for="cup-name">Turneringsnavn</label>
+        <input id="cup-name" placeholder="Turnering">
+        <label for="cup-format">Spilleformat</label>
+        <select id="cup-format">
+          <option value="both">Gruppespill og sluttspill</option>
+          <option value="groups">Gruppespill</option>
+          <option value="knockout">Sluttspill</option>
+        </select>
+        <label for="cup-teams">Lag</label>
+        <textarea id="cup-teams" rows="6" placeholder="Ett lagnavn per linje" required></textarea>
+        <label for="cup-sport">Volleyballtype</label>
+        <select id="cup-sport">
+          <option value="sandvolleyball">Sandvolleyball (21 poeng)</option>
+          <option value="innevolleyball">Innevolleyball (25 poeng)</option>
+          <option value="teen">Teen (15 poeng)</option>
+        </select>
+        <label for="cup-target">Sett for vinner av kampen</label>
+        <select id="cup-target"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+        <div id="cup-placement-field">
+          <label><input type="checkbox" id="cup-placement" checked> Spill om alle plasseringene</label>
+        </div>
+        <fieldset id="cup-schedule-fields">
+          <legend>Kamptider</legend>
+          <label for="cup-schedule-mode">Tidsoppsett</label>
+          <select id="cup-schedule-mode">
+            <option value="auto">Automatisk</option>
+            <option value="manual">Manuelt</option>
+          </select>
+          <label for="cup-schedule-start">Turneringen starter</label>
+          <input id="cup-schedule-start" type="datetime-local" required>
+          <label for="cup-schedule-duration">Minutter per kamp</label>
+          <input id="cup-schedule-duration" type="number" min="1" max="480" value="30" required>
+          <label for="cup-schedule-courts">Antall tilgjengelige baner</label>
+          <input id="cup-schedule-courts" type="number" min="1" max="32" value="1" required>
+          <p>Automatisk fordeles kampene på banene med minst én kamplengde pause mellom et lags kamper. Manuelt velger du tid og bane i oversikten.</p>
+        </fieldset>
+        <div id="cup-group-fields">
+          <label for="cup-group-count">Antall grupper</label>
+          <input id="cup-group-count" type="number" min="1" max="32" value="2">
+        </div>
+        <div id="cup-qualifier-field">
+          <label for="cup-qualifiers">Lag videre fra hver gruppe</label>
+          <input id="cup-qualifiers" type="number" min="1" max="32" value="2">
+        </div>
+        <p>Lagene trekkes tilfeldig. I sluttspillet seedes lagene etter gruppeplassering, slik at høyere plasserte lag møter lavere plasserte når det er mulig.</p>
+        <p id="cup-error" role="status"></p>
+        <button type="submit">Lag kampoppsett</button>
+        <button type="button" id="cup-cancel" hidden>Avbryt</button>
+      </form>
+      <div id="cup-overview" hidden>
+        <div id="cup-content"></div>
+        <button type="button" id="cup-save-copy">Lagre turnering</button>
+        <button type="button" id="cup-library-open">Lagrede kamper og turneringer</button>
+        <p id="cup-save-status" role="status"></p>
+        <button type="button" id="cup-new">Ny turnering</button>
+      </div>
+      <div id="cup-library" hidden>
+        <h2>Lagrede turneringer</h2>
+        <div id="cup-library-list"></div>
+        <p id="cup-library-status" role="status"></p>
+        <button type="button" id="cup-library-back">Til turnering</button>
+      </div>
+      <button type="button" id="cup-to-setup">Til kampoppsett</button>
+    </div>
+    <div id="match-slide" hidden>
+      <h1>Poengtavle</h1>
+    <div class="match-clock" aria-label="Kampklokke">
+      <div class="clock-displays">
+        <div><span>Kamp</span><strong id="match-time">00:00</strong></div>
+        <div><span>Sett</span><strong id="set-time">00:00</strong></div>
+      </div>
+      <div class="clock-controls">
+        <button type="button" id="clock-back" aria-label="Trekk fra 10 sekunder på begge klokker">−10 s</button>
+        <button type="button" id="clock-pause">Pause</button>
+        <button type="button" id="clock-forward" aria-label="Legg til 10 sekunder på begge klokker">+10 s</button>
+      </div>
+    </div>
+    <div class="counters">
+      <section data-counter="junior-test-counter">
+        <span class="set-badge"><span class="set-count" aria-label="Vunne sett for lag 1">0</span> sett</span>
+        <h2 class="team-name">Lag 1</h2>
+        <span class="serve-marker" hidden>Serv</span>
+        <p class="setball" role="status" hidden>Setball</p>
+        <p class="winner" role="status" hidden>Vinner!</p>
+        <p class="count" aria-live="polite">0</p>
+        <button type="button" class="increment">+1</button>
+        <button type="button" class="decrement">-1</button>
+        <button type="button" class="forfeit-match">Gi opp / uteblitt</button>
+        <p class="storage-status" role="status"></p>
+      </section>
+      <section data-counter="junior-test-counter-2">
+        <span class="set-badge"><span class="set-count" aria-label="Vunne sett for lag 2">0</span> sett</span>
+        <h2 class="team-name">Lag 2</h2>
+        <span class="serve-marker" hidden>Serv</span>
+        <p class="setball" role="status" hidden>Setball</p>
+        <p class="winner" role="status" hidden>Vinner!</p>
+        <p class="count" aria-live="polite">0</p>
+        <button type="button" class="increment">+1</button>
+        <button type="button" class="decrement">-1</button>
+        <button type="button" class="forfeit-match">Gi opp / uteblitt</button>
+        <p class="storage-status" role="status"></p>
+      </section>
+    </div>
+    <div class="set-actions">
+      <button type="button" id="next-set" class="next-set" hidden>Gå til neste sett</button>
+      <button type="button" id="save-match" hidden>Lagre kamp</button>
+      <button type="button" id="replay-match" hidden>Spill om igjen</button>
+    </div>
+    <div class="history-actions" aria-label="Angre og gjør om">
+      <button type="button" id="undo" title="Angre" aria-label="Angre">↶</button>
+      <button type="button" id="redo" title="Gjør om" aria-label="Gjør om">↷</button>
+      <button type="button" id="flip-teams" title="Bytt side på lagene" aria-label="Bytt side på lagene" aria-pressed="false">↔</button>
+    </div>
+    </div>
+  </main>
+  
+  <script>
+
+(async function () {
+  const endpoint = 'https://xndkvsvrpkoftcevnslb.supabase.co/rest/v1/volleyball_sync';
+  const headers = { apikey: 'sb_publishable_Truq-RMutlOFAlPIJT4aEg_57iJUGrL', 'Content-Type': 'application/json' };
+  const keys = ['junior-volleyball-match-v2', 'junior-volleyball-saved-matches',
+    'junior-volleyball-tournament-library', 'junior-volleyball-tournament-v1'];
+  const originalSet = Storage.prototype.setItem;
+  const originalRemove = Storage.prototype.removeItem;
+  const status = document.createElement('div');
+  status.setAttribute('role', 'status');
+  status.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:9999;background:#263238;color:white;padding:8px 12px;border-radius:6px;font:14px system-ui;max-width:90vw';
+  document.body.appendChild(status);
+  function message(t) { status.textContent = t; status.hidden = !t; }
+  let pending = 0, chain = Promise.resolve(), busy = false, connected = false;
+  const dirty = new Set(); const seen = new Set();
+  async function request(url, options) {
+    const response = await fetch(url, Object.assign({}, options, { headers: Object.assign({}, headers, options && options.headers) }));
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response;
+  }
+  function queue(key, value) {
+    dirty.add(key); pending++;
+    chain = chain.catch(function () {}).then(async function () {
+      try {
+        if (value === null) {
+          await request(endpoint + '?id=eq.' + encodeURIComponent(key), { method: 'DELETE' });
+        } else {
+          await request(endpoint, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+            body: JSON.stringify({ id: key, data: value }) });
+        }
+        if (localStorage.getItem(key) === value) dirty.delete(key);
+        connected = true;
+        message('');
+      } catch (e) { message('Kunne ikke synkronisere. Endringer lagres lokalt og forsøkes igjen.'); }
+      finally { pending--; }
+    });
+  }
+  async function pull(initial) {
+    if (busy || pending || (!initial && document.hidden)) return;
+    busy = true;
+    try {
+      for (const key of Array.from(dirty)) queue(key, localStorage.getItem(key));
+      if (pending) return;
+      const response = await request(endpoint + '?select=id,data');
+      const rows = await response.json();
+      if (!Array.isArray(rows) || pending) return;
+      let changed = false;
+      for (const row of rows) {
+        if (keys.includes(row.id)) seen.add(row.id);
+        if (!keys.includes(row.id) || dirty.has(row.id) || typeof row.data !== 'string') continue;
+        if (localStorage.getItem(row.id) !== row.data) {
+          originalSet.call(localStorage, row.id, row.data); changed = true;
+        }
+      }
+      if (!initial && connected) {
+        const present = new Set(rows.map(r => r.id));
+        for (const key of keys) if (seen.has(key) && !present.has(key) && !dirty.has(key) && localStorage.getItem(key) !== null) {
+          originalRemove.call(localStorage, key); changed = true;
+        }
+      }
+      connected = true; message('');
+      if (changed && !initial) location.reload();
+    } catch (e) { message('Ingen forbindelse til Supabase. Viser lokale data.'); }
+    finally { busy = false; }
+  }
+  await pull(true);
+  Storage.prototype.setItem = function (key, value) {
+    originalSet.call(this, key, value);
+    if (this === localStorage && keys.includes(key)) queue(key, String(value));
+  };
+  Storage.prototype.removeItem = function (key) {
+    originalRemove.call(this, key);
+    if (this === localStorage && keys.includes(key)) queue(key, null);
+  };
+  setInterval(function () { pull(false); }, 4000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(false); });
+
+
+    const matchTime = document.getElementById('match-time');
+    const setTime = document.getElementById('set-time');
+    const pauseClock = document.getElementById('clock-pause');
+    const backClock = document.getElementById('clock-back');
+    const forwardClock = document.getElementById('clock-forward');
+    let clockAnchor = performance.now();
+    let matchVisible = false;
+    let hasMatch = false;
+    const setupSlide = document.getElementById('setup-slide');
+    const matchSlide = document.getElementById('match-slide');
+    const setupForm = document.getElementById('setup-form');
+    const typeSelect = document.getElementById('type');
+    const targetSelect = document.getElementById('sett');
+    const serverSelect = document.getElementById('first-server');
+    const nameInputs = [document.getElementById('team-name-1'), document.getElementById('team-name-2')];
+    function teamNames(names) {
+      return [0, 1].map(function (index) {
+        const value = Array.isArray(names) && typeof names[index] === 'string' ? names[index].trim() : '';
+        return value || 'Lag ' + (index + 1);
+      });
+    }
+    const backSetup = document.getElementById('back-setup');
+    const resumeMatch = document.getElementById('resume-match');
+    const archiveSlide = document.getElementById('archive-slide');
+    const archiveList = document.getElementById('archive-list');
+    const archiveEmpty = document.getElementById('archive-empty');
+    const archiveStatus = document.getElementById('archive-status');
+    const saveMatchButton = document.getElementById('save-match');
+    const archiveKey = 'junior-volleyball-saved-matches';
+    let archiveReturn = 'setup';
+
+    const nextSet = document.getElementById('next-set');
+    const undoButton = document.getElementById('undo');
+    const redoButton = document.getElementById('redo');
+    const flipButton = document.getElementById('flip-teams');
+    const cards = Array.from(document.querySelectorAll('[data-counter]'));
+    const history = [];
+    const future = [];
+    const storageKey = 'junior-volleyball-match-v2';
+    const modes = ['sandvolleyball', 'innevolleyball', 'teen'];
+    const setballMinimum = { sandvolleyball: 20, innevolleyball: 25, teen: 14 };
+    const winMinimum = { sandvolleyball: 21, innevolleyball: 25, teen: 15 };
+    let defaultTarget = 2;
+    try {
+      const preference = Number(localStorage.getItem('junior-volleyball-sets-to-play'));
+      if (Number.isInteger(preference) && preference >= 1 && preference <= 10) defaultTarget = preference;
+    } catch (error) {}
+    let state = { id: newMatchId(), setScores: [], sport: 'sandvolleyball', flipped: false, firstServer: 0, rallies: [], names: teamNames(), scores: [0, 0], sets: [0, 0], target: defaultTarget, clock: { matchMs: 0, setMs: 0, running: true } };
+
+    function newMatchId() {
+      return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    }
+    function validPair(value) {
+      return Array.isArray(value) && value.length === 2 &&
+        value.every(function (n) { return Number.isSafeInteger(n) && n >= 0; });
+    }
+    function validState(value) {
+      return value && modes.includes(value.sport) && validPair(value.scores) && validPair(value.sets);
+    }
+    function normalize(value) {
+      const target = Number.isInteger(value.target) && value.target >= 1 && value.target <= 10
+        ? value.target : defaultTarget;
+      const clock = value.clock || {};
+      const duration = function (n) { return Number.isFinite(n) && n >= 0 ? n : 0; };
+      const firstServer = value.firstServer === 1 ? 1 : 0;
+      const rallies = Array.isArray(value.rallies) ? value.rallies.filter(function (n) { return n === 0 || n === 1; }) : [];
+      const id = typeof value.id === 'string' ? value.id : newMatchId();
+      const setScores = Array.isArray(value.setScores) ? value.setScores.filter(validPair).map(function (pair) { return pair.slice(); }) : [];
+      const forfeit = value.forfeit === 0 || value.forfeit === 1 ? value.forfeit : null;
+      return { id: id, forfeit: forfeit, cupFixture: typeof value.cupFixture === 'string' ? value.cupFixture : null, setScores: setScores, sport: value.sport, flipped: value.flipped === true, firstServer: firstServer, rallies: rallies, names: teamNames(value.names), scores: value.scores.slice(), sets: value.sets.slice(), target: target,
+        clock: { matchMs: duration(clock.matchMs), setMs: duration(clock.setMs), running: clock.running !== false } };
+    }
+    function syncClock() {
+      const now = performance.now();
+      if (matchVisible && state.clock.running) {
+        const elapsed = Math.max(0, now - clockAnchor);
+        state.clock.matchMs += elapsed;
+        state.clock.setMs += elapsed;
+      }
+      clockAnchor = now;
+    }
+    function formatTime(ms) {
+      const seconds = Math.floor(ms / 1000);
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor(seconds / 60) % 60;
+      const pad = function (n) { return String(n).padStart(2, '0'); };
+      return (hours ? pad(hours) + ':' : '') + pad(minutes) + ':' + pad(seconds % 60);
+    }
+    function renderClock() {
+      matchTime.textContent = formatTime(state.clock.matchMs);
+      setTime.textContent = formatTime(state.clock.setMs);
+      pauseClock.textContent = state.clock.running ? 'Pause' : 'Start';
+      const finished = matchWinner() !== -1;
+      pauseClock.disabled = finished;
+      backClock.disabled = finished;
+      forwardClock.disabled = finished;
+    }
+    function snapshot() { syncClock(); return normalize(state); }
+    function isDecidingSet() {
+      return state.target > 1 && state.sets.every(function (sets) { return sets === state.target - 1; });
+    }
+    function servingTeam() {
+      if (state.rallies.length) return state.rallies[state.rallies.length - 1];
+      const completedSets = state.sets[0] + state.sets[1];
+      return (state.firstServer + completedSets) % 2;
+    }
+    function updateServerOptions() {
+      const names = teamNames(nameInputs.map(function (input) { return input.value; }));
+      serverSelect.options[0].textContent = names[0];
+      serverSelect.options[1].textContent = names[1];
+    }
+    function winner() {
+      const minimum = isDecidingSet() ? 15 : winMinimum[state.sport];
+      return state.scores.findIndex(function (score, index) {
+        return score >= minimum && score - state.scores[1 - index] >= 2;
+      });
+    }
+    function matchWinner() {
+      return state.sets.findIndex(function (sets) { return sets >= state.target; });
+    }
+    function save() {
+      if (state.cupFixture) { cupPersistActive(); return; }
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ version: 4, state: state, history: history, future: future }));
+        cards.forEach(function (card) { card.querySelector('.storage-status').textContent = ''; });
+      } catch (error) {
+        cards[0].querySelector('.storage-status').textContent = 'Nettleseren kunne ikke lagre poengene.';
+      }
+    }
+    function render() {
+      renderClock();
+
+
+      const finished = matchWinner();
+      const winning = winner();
+      flipButton.setAttribute('aria-pressed', String(state.flipped));
+      cards.forEach(function (card, index) {
+        card.style.order = state.flipped ? String(1 - index) : String(index);
+        const score = state.scores[index];
+        card.querySelector('.team-name').textContent = state.names[index];
+        card.querySelector('.serve-marker').hidden = matchWinner() !== -1 || winner() !== -1 || servingTeam() !== index;
+        const count = card.querySelector('.count');
+        count.textContent = score;
+        const highlight = state.sport === 'sandvolleyball'
+          ? [5, 10, 15, 20].includes(score) || score >= 21
+          : state.sport === 'innevolleyball'
+            ? [5, 10, 15, 20].includes(score) || score >= 25
+            : [5, 10].includes(score) || score >= 15;
+        count.classList.toggle('highlight', highlight);
+        const frozen = finished !== -1 || (winning !== -1 && index !== winning);
+        card.querySelector('.forfeit-match').hidden = finished !== -1 || winning !== -1;
+        card.querySelector('.increment').disabled = frozen || winning !== -1;
+        card.querySelector('.decrement').disabled = frozen || score === 0;
+        card.querySelector('.set-count').textContent = state.sets[index];
+        card.querySelector('.set-count').setAttribute('aria-label', 'Vunne sett for ' + state.names[index] + ': ' + state.sets[index]);
+        const winnerLabel = card.querySelector('.winner');
+        winnerLabel.textContent = finished === index ? 'Kampvinner!' : 'Vinner!';
+        winnerLabel.hidden = finished !== -1 ? finished !== index : winning !== index;
+        card.querySelector('.setball').hidden = finished !== -1 || winning !== -1 ||
+          score < (isDecidingSet() ? 14 : setballMinimum[state.sport]) || score - state.scores[1 - index] < 1;
+      });
+      nextSet.hidden = finished === -1 && winning === -1;
+      saveMatchButton.hidden = finished === -1;
+      document.getElementById('replay-match').hidden = finished === -1;
+      nextSet.textContent = finished !== -1 ? 'Ny kamp' :
+        winning !== -1 && state.sets[winning] + 1 >= state.target ? 'Avslutt kamp' : 'Gå til neste sett';
+      undoButton.disabled = history.length === 0;
+      redoButton.disabled = future.length === 0;
+    }
+    function commit(change) {
+      syncClock();
+      history.push(snapshot());
+      if (history.length > 100) history.shift();
+      future.length = 0;
+      change();
+      render();
+      save();
+    }
+
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (stored && validState(stored.state)) {
+        state = normalize(stored.state);
+        hasMatch = true;
+        if (Array.isArray(stored.history)) history.push(...stored.history.filter(validState).slice(-100).map(normalize));
+        if (Array.isArray(stored.future)) future.push(...stored.future.filter(validState).slice(-100).map(normalize));
+      } else {
+        state.scores = ['junior-test-counter', 'junior-test-counter-2'].map(function (key) {
+          const score = Number(localStorage.getItem(key));
+          return Number.isSafeInteger(score) && score >= 0 ? score : 0;
+        });
+      }
+    } catch (error) {
+      cards[0].querySelector('.storage-status').textContent = 'Nettleseren kunne ikke hente lagrede poeng.';
+    }
+
+    function showSetup() {
+      cupSlide.hidden = true;
+      cupBack.hidden = true;
+      if (matchVisible) {
+        syncClock();
+        matchVisible = false;
+        save();
+      }
+      archiveSlide.hidden = true;
+      setupSlide.hidden = false;
+      matchSlide.hidden = true;
+      backSetup.hidden = true;
+      resumeMatch.hidden = !hasMatch;
+      typeSelect.value = state.sport;
+      targetSelect.value = String(state.target);
+      serverSelect.value = String(state.firstServer);
+      nameInputs.forEach(function (input, index) { input.value = state.names[index]; });
+      updateServerOptions();
+    }
+    function showMatch() {
+      cupSlide.hidden = true;
+      cupBack.hidden = !state.cupFixture;
+      if (!state.cupFixture) hasMatch = true;
+      matchVisible = true;
+      clockAnchor = performance.now();
+      archiveSlide.hidden = true;
+      setupSlide.hidden = true;
+      matchSlide.hidden = false;
+      backSetup.hidden = !!state.cupFixture;
+      render();
+    }
+    nameInputs.forEach(function (input) { input.addEventListener('input', updateServerOptions); });
+    setupForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const target = Number(targetSelect.value);
+      if (!modes.includes(typeSelect.value) || !Number.isInteger(target) || target < 1 || target > 10) return;
+      state = { id: newMatchId(), setScores: [], sport: typeSelect.value, flipped: false, firstServer: serverSelect.value === '1' ? 1 : 0, rallies: [], names: teamNames(nameInputs.map(function (input) { return input.value; })), target: target, scores: [0, 0], sets: [0, 0],
+        clock: { matchMs: 0, setMs: 0, running: true } };
+      history.length = 0;
+      future.length = 0;
+      showMatch();
+      save();
+    });
+    function readArchive() {
+      const data = JSON.parse(localStorage.getItem(archiveKey) || '[]');
+      return Array.isArray(data) ? data.filter(function (item) { return item && validState(item.state); }) : [];
+    }
+    function exportTournament(entry) {
+      const blob = new Blob([JSON.stringify({type:'volleyball-tournament',version:1,tournament:entry.tournament}, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = (String(entry.tournament.name || 'turnering').replace(/[^a-zA-Z0-9æøåÆØÅ_-]+/g,'-') || 'turnering') + '.json';
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+    document.getElementById('import-cup').addEventListener('click', function () {
+      document.getElementById('import-cup-file').click();
+    });
+    document.getElementById('import-cup-file').addEventListener('change', async function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        const tournament = data.tournament;
+        if (data.type !== 'volleyball-tournament' || data.version !== 1 || !tournament ||
+            typeof tournament.name !== 'string' || !modes.includes(tournament.sport) ||
+            !['groups','knockout','both'].includes(tournament.format) ||
+            !Number.isInteger(tournament.target) || tournament.target < 1 || tournament.target > 10 ||
+            !Array.isArray(tournament.teams) || !tournament.teams.every(function (t) { return typeof t.id === 'string' && typeof t.name === 'string'; }) ||
+            !Array.isArray(tournament.groups) || !Array.isArray(tournament.fixtures) || !Array.isArray(tournament.rounds)) {
+          throw Error('Ugyldig turneringsfil');
+        }
+        tournament.id = newMatchId();
+        const list = cupReadLibrary();
+        list.push({id:tournament.id, savedAt:new Date().toISOString(), tournament:tournament});
+        localStorage.setItem(cupLibraryKey, JSON.stringify(list));
+        renderArchive();
+        archiveStatus.textContent = 'Turneringen er importert som en ny kopi.';
+      } catch (error) { archiveStatus.textContent = 'Kunne ikke importere filen. Velg en gyldig turneringsfil.'; }
+      finally { event.target.value = ''; }
+    });
+    function renderArchive() {
+      archiveList.replaceChildren();
+      archiveStatus.textContent = '';
+      let matches = [];
+      try { matches = readArchive(); }
+      catch (error) { archiveStatus.textContent = 'Kunne ikke hente lagrede kamper fra nettleseren.'; }
+      archiveEmpty.hidden = matches.length !== 0;
+      const sportNames = { sandvolleyball: 'Sandvolleyball', innevolleyball: 'Innevolleyball', teen: 'Teen' };
+      let tournaments = [];
+      try { tournaments = cupReadLibrary(); }
+      catch (error) { archiveStatus.textContent = 'Kunne ikke hente lagrede turneringer.'; }
+      archiveEmpty.hidden = matches.length + tournaments.length !== 0;
+      if (tournaments.length) {
+        archiveList.appendChild(cupElement('h2', 'Turneringer'));
+        tournaments.slice().reverse().forEach(function (entry) {
+          if (!entry.tournament) return;
+          const box = cupElement('section', undefined, 'cup-box');
+          box.appendChild(cupElement('h3', entry.tournament.name));
+          box.appendChild(cupElement('p', new Date(entry.savedAt).toLocaleString('nb-NO')));
+          const open = cupElement('button', 'Åpne turnering'); open.type = 'button';
+          open.addEventListener('click', function () {
+            if (cup && cup.id !== entry.id && !cupArchiveCurrent()) {
+              archiveStatus.textContent = 'Kunne ikke bevare den aktive turneringen.'; return;
+            }
+            cup = entry.tournament; cupSave(); showCup();
+          });
+          box.classList.add('archive-tournament');
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.className = 'delete-match';
+          remove.title = 'Slett turnering';
+          remove.setAttribute('aria-label', 'Slett turneringen ' + entry.tournament.name);
+          remove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>';
+          remove.addEventListener('click', function () {
+            if (!window.confirm('Vil du slette turneringen ' + entry.tournament.name + ' fra lagrede turneringer?')) return;
+            try {
+              const list = cupReadLibrary().filter(function (x) { return x.id !== entry.id; });
+              localStorage.setItem(cupLibraryKey, JSON.stringify(list));
+              renderArchive();
+              archiveStatus.textContent = 'Turneringen er slettet fra listen.';
+            } catch (error) { archiveStatus.textContent = 'Kunne ikke slette turneringen.'; }
+          });
+          const exportButton = cupElement('button', 'Eksporter turnering'); exportButton.type = 'button';
+          exportButton.addEventListener('click', function () { exportTournament(entry); });
+          box.appendChild(remove); box.appendChild(open); box.appendChild(exportButton); archiveList.appendChild(box);
+        });
+      }
+      if (matches.length) archiveList.appendChild(cupElement('h2', 'Kamper'));
+      matches.slice().reverse().forEach(function (item) {
+        const match = item.state;
+        const names = teamNames(match.names);
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        const date = new Date(item.savedAt);
+        const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('nb-NO');
+        summary.textContent = names[0] + ' – ' + names[1] + ' · ' + match.sets[0] + '–' + match.sets[1] + ' sett';
+        details.appendChild(summary);
+        const info = document.createElement('p');
+        info.textContent = sportNames[match.sport] + ' · ' + dateLabel + ' · Kampvarighet ' + formatTime(match.clock ? match.clock.matchMs : 0) + (match.forfeit === 0 || match.forfeit === 1 ? ' · Avgjort på oppgivelse / uteblivelse' : '');
+        details.appendChild(info);
+        if (Array.isArray(match.setScores)) {
+          match.setScores.filter(validPair).forEach(function (score, index) {
+            const row = document.createElement('p');
+            row.textContent = 'Sett ' + (index + 1) + ': ' + score[0] + '–' + score[1];
+            details.appendChild(row);
+          });
+        }
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'delete-match';
+        deleteButton.title = 'Slett kamp';
+        deleteButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>';
+        deleteButton.setAttribute('aria-label', 'Slett kampen mellom ' + names[0] + ' og ' + names[1]);
+        deleteButton.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          deleteArchiveMatch(item, names);
+        });
+        summary.appendChild(deleteButton);
+        archiveList.appendChild(details);
+      });
+    }
+    function deleteArchiveMatch(item, names) {
+      if (!window.confirm('Vil du slette kampen mellom ' + names[0] + ' og ' + names[1] + '?')) return;
+      try {
+        const matches = readArchive();
+        const index = matches.findIndex(function (entry) {
+          return entry.state.id === item.state.id && entry.savedAt === item.savedAt;
+        });
+        if (index === -1) {
+          renderArchive();
+          archiveStatus.textContent = 'Kampen finnes ikke lenger i arkivet.';
+          return;
+        }
+        matches.splice(index, 1);
+        localStorage.setItem(archiveKey, JSON.stringify(matches));
+        renderArchive();
+        archiveStatus.textContent = 'Kampen er slettet.';
+      } catch (error) {
+        archiveStatus.textContent = 'Kunne ikke slette kampen fra nettleseren.';
+      }
+    }
+    function showArchive() {
+      archiveReturn = matchVisible ? 'match' : !cupSlide.hidden ? 'cup' : 'setup';
+      cupSlide.hidden = true;
+      if (matchVisible) {
+        syncClock();
+        matchVisible = false;
+        save();
+      }
+      setupSlide.hidden = true;
+      matchSlide.hidden = true;
+      backSetup.hidden = true;
+      archiveSlide.hidden = false;
+      renderArchive();
+    }
+    document.getElementById('open-archive').addEventListener('click', showArchive);
+    document.getElementById('archive-back').addEventListener('click', function () {
+      if (archiveReturn === 'match') showMatch();
+      else if (archiveReturn === 'cup') showCup();
+      else showSetup();
+    });
+    saveMatchButton.addEventListener('click', function () {
+      if (matchWinner() === -1) return;
+      syncClock();
+      try {
+        const matches = readArchive();
+        const entry = { savedAt: new Date().toISOString(), state: snapshot() };
+        const existing = matches.findIndex(function (item) { return item.state.id === state.id; });
+        if (existing === -1) matches.push(entry);
+        else matches[existing] = entry;
+        localStorage.setItem(archiveKey, JSON.stringify(matches));
+        showArchive();
+        archiveStatus.textContent = 'Kamp lagret.';
+      } catch (error) {
+        cards[0].querySelector('.storage-status').textContent = 'Kunne ikke lagre kampen i nettleseren.';
+      }
+    });
+    backSetup.addEventListener('click', function () {
+      if (state.cupFixture) showCup(); else showSetup();
+    });
+    resumeMatch.addEventListener('click', showMatch);
+    cards.forEach(function (card, index) {
+      function changeScore(amount) {
+        const winning = winner();
+        if (matchWinner() !== -1 || (winning !== -1 && winning !== index)) return;
+        if (amount > 0 && winning !== -1) return;
+        if (state.scores[index] + amount < 0) return;
+        commit(function () {
+          state.scores[index] += amount;
+          if (amount > 0) state.rallies.push(index);
+          else {
+            const lastPoint = state.rallies.lastIndexOf(index);
+            if (lastPoint !== -1) state.rallies.splice(lastPoint, 1);
+          }
+        });
+      }
+      card.querySelector('.increment').addEventListener('click', function () { changeScore(1); });
+      card.querySelector('.decrement').addEventListener('click', function () { changeScore(-1); });
+      card.querySelector('.forfeit-match').addEventListener('click', function () {
+        if (matchWinner() !== -1 || winner() !== -1) return;
+        const other = 1 - index;
+        if (!window.confirm('Registrere at ' + state.names[index] + ' gir opp eller uteblir? ' + state.names[other] + ' vinner kampen.')) return;
+        commit(function () {
+          state.forfeit = index;
+          state.sets[other] = state.target;
+          state.clock.running = false;
+        });
+        if (state.cupFixture) cupFinish();
+      });
+    });
+    function launchConfetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.querySelector('.confetti-layer')?.remove();
+      const layer = document.createElement('div');
+      layer.className = 'confetti-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+      const colors = ['#ffcf33', '#ef476f', '#06d6a0', '#118ab2', '#a855f7', '#ff7b32'];
+      const batches = 19;
+      let emitted = 0;
+
+      function emitBatch() {
+        if (!layer.isConnected) return;
+        for (let i = 0; i < 12; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          piece.style.left = Math.random() * 100 + '%';
+          piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          piece.style.setProperty('--duration', (2.0 + Math.random() * 0.8) + 's');
+          piece.style.setProperty('--delay', (Math.random() * 0.1) + 's');
+          piece.style.setProperty('--drift', (Math.random() * 240 - 120) + 'px');
+          piece.style.setProperty('--spin', (Math.random() * 1080 - 540) + 'deg');
+          layer.appendChild(piece);
+          piece.addEventListener('animationend', function () { piece.remove(); }, { once: true });
+        }
+        emitted += 1;
+        if (emitted < batches) {
+          window.setTimeout(emitBatch, 250);
+        } else {
+          window.setTimeout(function () { layer.remove(); }, 3000);
+        }
+      }
+      emitBatch();
+    }
+    function playAgain(names, sport, target) {
+      if (matchVisible) { syncClock(); save(); }
+      state = { id: newMatchId(), sport: sport, names: teamNames(names), target: target,
+        flipped: false, firstServer: 0, rallies: [], scores: [0,0], sets: [0,0], setScores: [],
+        clock: { matchMs: 0, setMs: 0, running: true } };
+      history.length = 0; future.length = 0;
+      showMatch(); save();
+    }
+    document.getElementById('replay-match').addEventListener('click', function () {
+      playAgain(state.names.slice(), state.sport, state.target);
+    });
+    nextSet.addEventListener('click', function () {
+      if (matchWinner() !== -1) {
+        showSetup();
+        return;
+      } else {
+        const winning = winner();
+        if (winning === -1) return;
+        commit(function () {
+          state.setScores.push(state.scores.slice());
+          state.sets[winning] += 1;
+          state.scores = [0, 0];
+          state.rallies = [];
+          if (matchWinner() !== -1) state.clock.running = false;
+          else state.clock.setMs = 0;
+        });
+        if (matchWinner() !== -1) {
+          if (state.cupFixture) { cupFinish(); launchConfetti(); return; }
+          launchConfetti();
+        }
+      }
+      cards[0].querySelector('.increment').focus();
+    });
+
+    undoButton.addEventListener('click', function () {
+      if (!history.length) return;
+      const current = snapshot();
+      future.push(current);
+      const previous = history.pop();
+      const sameSet = previous.sets.every(function (n, i) { return n === current.sets[i]; });
+      state = previous;
+      if (sameSet) state.clock = current.clock;
+      clockAnchor = performance.now();
+      render();
+      save();
+    });
+    flipButton.addEventListener('click', function () {
+      commit(function () { state.flipped = !state.flipped; });
+    });
+    redoButton.addEventListener('click', function () {
+      if (!future.length) return;
+      const current = snapshot();
+      history.push(current);
+      const following = future.pop();
+      const sameSet = following.sets.every(function (n, i) { return n === current.sets[i]; });
+      state = following;
+      if (sameSet) state.clock = current.clock;
+      clockAnchor = performance.now();
+      render();
+      save();
+    });
+    pauseClock.addEventListener('click', function () {
+      if (matchWinner() !== -1) return;
+      syncClock();
+      state.clock.running = !state.clock.running;
+      renderClock();
+      save();
+    });
+    function shiftClock(amount) {
+      if (matchWinner() !== -1) return;
+      syncClock();
+      state.clock.matchMs = Math.max(0, state.clock.matchMs + amount);
+      state.clock.setMs = Math.max(0, state.clock.setMs + amount);
+      renderClock();
+      save();
+    }
+    backClock.addEventListener('click', function () { shiftClock(-10000); });
+    forwardClock.addEventListener('click', function () { shiftClock(10000); });
+    if (matchWinner() !== -1) state.clock.running = false;
+    clockAnchor = performance.now();
+    render();
+    let lastClockSave = clockAnchor;
+    window.setInterval(function () {
+      if (!matchVisible || !state.clock.running) return;
+      syncClock();
+      renderClock();
+      if (performance.now() - lastClockSave >= 1000) {
+        save();
+        lastClockSave = performance.now();
+      }
+    }, 200);
+    window.addEventListener('pagehide', function () {
+      if (hasMatch) { syncClock(); save(); }
+    });
+
+    const cupSlide = document.getElementById('cup-slide');
+    const cupForm = document.getElementById('cup-form');
+    const cupOverview = document.getElementById('cup-overview');
+    const cupContent = document.getElementById('cup-content');
+    const cupError = document.getElementById('cup-error');
+    const cupBack = document.getElementById('cup-match-back');
+    const cupKey = 'junior-volleyball-tournament-v1';
+    let cup = null;
+    let standaloneBackup = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(cupKey) || 'null');
+      if (saved && Array.isArray(saved.teams) && Array.isArray(saved.fixtures)) cup = saved;
+    } catch (error) {}
+    const cupLibraryKey = 'junior-volleyball-tournament-library';
+    const cupLibrary = document.getElementById('cup-library');
+    const cupLibraryList = document.getElementById('cup-library-list');
+    const cupLibraryStatus = document.getElementById('cup-library-status');
+    function cupReadLibrary() {
+      const list = JSON.parse(localStorage.getItem(cupLibraryKey) || '[]');
+      return Array.isArray(list) ? list : [];
+    }
+    function cupArchiveCurrent() {
+      if (!cup) return true;
+      try {
+        cup.id ||= newMatchId();
+        const list = cupReadLibrary();
+        const entry = { id: cup.id, savedAt: new Date().toISOString(), tournament: JSON.parse(JSON.stringify(cup)) };
+        const index = list.findIndex(function (x) { return x.id === cup.id; });
+        if (index === -1) list.push(entry); else list[index] = entry;
+        localStorage.setItem(cupLibraryKey, JSON.stringify(list));
+        cupSave();
+        return true;
+      } catch (error) { cupLibraryStatus.textContent = 'Kunne ikke lagre turneringen.'; return false; }
+    }
+    function showCupLibrary() {
+      if (matchVisible) { syncClock(); matchVisible = false; save(); }
+      cupHideOther(); cupSlide.hidden = false; cupForm.hidden = true; cupOverview.hidden = true;
+      cupLibrary.hidden = false; cupLibraryList.replaceChildren(); cupLibraryStatus.textContent = '';
+      let list = [];
+      try { list = cupReadLibrary(); } catch (error) { cupLibraryStatus.textContent = 'Kunne ikke hente turneringer.'; }
+      if (!list.length) cupLibraryList.appendChild(cupElement('p', 'Ingen turneringer er lagret ennå.'));
+      list.slice().reverse().forEach(function (entry) {
+        if (!entry.tournament) return;
+        const box = cupElement('section', undefined, 'cup-box');
+        box.appendChild(cupElement('h3', entry.tournament.name));
+        box.appendChild(cupElement('p', new Date(entry.savedAt).toLocaleString('nb-NO')));
+        const open = cupElement('button', 'Åpne turnering'); open.type = 'button';
+        open.addEventListener('click', function () {
+          if (cup && cup.id !== entry.id && !cupArchiveCurrent()) return;
+          cup = entry.tournament; cupSave(); showCup();
+        });
+        box.appendChild(open); cupLibraryList.appendChild(box);
+      });
+    }
+    function cupSave() {
+      try { if (cup) cup.id ||= newMatchId(); localStorage.setItem(cupKey, JSON.stringify(cup)); return true; }
+      catch (error) { cupError.textContent = 'Turneringen kunne ikke lagres i nettleseren.'; return false; }
+    }
+    function cupPersistActive() {
+      if (!cup || !state.cupFixture) return;
+      cup.progress ||= {};
+      cup.progress[state.cupFixture] = { state: normalize(state), history: history.slice(), future: future.slice() };
+      cupSave();
+    }
+    function cupHideOther() {
+      setupSlide.hidden = true; matchSlide.hidden = true; archiveSlide.hidden = true;
+      backSetup.hidden = true; cupBack.hidden = true;
+    }
+    function showCup() {
+      if (matchVisible) { syncClock(); matchVisible = false; save(); }
+      if (standaloneBackup) {
+        state = standaloneBackup.state;
+        history.splice(0, history.length, ...standaloneBackup.history);
+        future.splice(0, future.length, ...standaloneBackup.future);
+        hasMatch = standaloneBackup.hasMatch;
+        standaloneBackup = null;
+      }
+      cupHideOther(); cupSlide.hidden = false; cupLibrary.hidden = true; cupError.textContent = '';
+      cupForm.hidden = !!cup; cupOverview.hidden = !cup;
+      if (cup) { cupAdvancePlacements(); cupSchedule(); cupSave(); renderCup(); }
+    }
+    function cupTeam(id) {
+      const t = cup.teams.find(function (x) { return x.id === id; });
+      return t ? t.name : 'Uavklart';
+    }
+    function cupStandings(group) {
+      const rows = group.teams.map(function (id) {
+        return { id: id, wins: 0, losses: 0, sf: 0, sa: 0, pf: 0, pa: 0 };
+      });
+      cup.fixtures.filter(function (f) { return f.group === group.id && f.status === 'done'; }).forEach(function (f) {
+        const a = rows.find(function (r) { return r.id === f.teams[0]; });
+        const b = rows.find(function (r) { return r.id === f.teams[1]; });
+        if (!a || !b) return;
+        if (f.winner === a.id) { a.wins++; b.losses++; } else { b.wins++; a.losses++; }
+        a.sf += f.sets[0]; a.sa += f.sets[1]; b.sf += f.sets[1]; b.sa += f.sets[0];
+        (f.scores || []).forEach(function (s) { a.pf += s[0]; a.pa += s[1]; b.pf += s[1]; b.pa += s[0]; });
+      });
+      return rows.sort(function (a, b) {
+        return b.wins - a.wins || (b.sf-b.sa)-(a.sf-a.sa) || (b.pf-b.pa)-(a.pf-a.pa) ||
+          cupTeam(a.id).localeCompare(cupTeam(b.id), 'nb');
+      });
+    }
+    function cupFixture(id, teams, group, round) {
+      return { id: id, teams: teams, group: group, round: round, status: 'ready', winner: null, sets: [], scores: [] };
+    }
+    function cupSeedOrder(size) {
+      let seeds = [1, 2];
+      for (let n = 4; n <= size; n *= 2) seeds = seeds.flatMap(function (s) { return [s, n+1-s]; });
+      return seeds;
+    }
+    function cupBuildBracket(seeded) {
+      let size = 2; while (size < seeded.length) size *= 2;
+      const order = cupSeedOrder(size); let previous = [];
+      cup.rounds = [];
+      for (let round = 0, count = size/2; count >= 1; round++, count /= 2) {
+        const current = [];
+        for (let i = 0; i < count; i++) {
+          const teams = round === 0 ? [seeded[order[i*2]-1] || null, seeded[order[i*2+1]-1] || null] : [null,null];
+          const f = cupFixture('k'+round+'-'+i, teams, null, round);
+          if (round > 0) { f.sources = [previous[i*2].id, previous[i*2+1].id]; f.status = 'waiting'; }
+          cup.fixtures.push(f); current.push(f);
+        }
+        cup.rounds.push(current.map(function (f) { return f.id; })); previous = current;
+      }
+      cupAdvance();
+    }
+    function cupAdvance() {
+      cup.rounds.forEach(function (round) { round.forEach(function (id) {
+        const f = cup.fixtures.find(function (x) { return x.id === id; });
+        if (!f || f.status === 'done' || f.status === 'bye') return;
+        if (f.sources) {
+          const sources = f.sources.map(function (s) { return cup.fixtures.find(function (x) { return x.id === s; }); });
+          if (!sources.every(function (s) { return s && (s.status === 'done' || s.status === 'bye'); })) { f.status = 'waiting'; return; }
+          f.teams = sources.map(function (s) { return s.winner; });
+        }
+        const present = f.teams.filter(Boolean);
+        if (present.length < 2) { f.status = 'bye'; f.winner = present[0] || null; }
+        else f.status = 'ready';
+      }); });
+    }
+    function cupMaybeBracket() {
+      if (cup.format !== 'both' || cup.rounds.length) return;
+      const games = cup.fixtures.filter(function (f) { return f.group !== null; });
+      if (!games.every(function (f) { return f.status === 'done'; })) return;
+      const ranked = cup.groups.map(cupStandings); const seeds = [];
+      for (let rank = 0; rank < cup.qualifiers; rank++) ranked.forEach(function (rows) { if (rows[rank]) seeds.push(rows[rank].id); });
+      cupBuildBracket(seeds);
+    }
+    function cupElement(tag, text, className) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      if (className) el.className = className;
+      return el;
+    }
+    function cupMatchRow(f) {
+      const row = cupElement('div', undefined, 'cup-fixture');
+      row.appendChild(cupElement('strong', cupTeam(f.teams[0])+' – '+cupTeam(f.teams[1])));
+      const label = f.status === 'done' ? (f.forfeit ? 'WO · ' : '')+f.sets[0]+'–'+f.sets[1]+' sett' :
+        f.status === 'bye' ? 'Direkte videre: '+cupTeam(f.winner) : f.status === 'waiting' ? 'Venter på lag' :
+        cup.progress && cup.progress[f.id] ? 'Påbegynt' : 'Klar';
+      row.appendChild(cupElement('span', label));
+      row.appendChild(cupScheduleRow(f));
+      if (f.status === 'ready') {
+        const button = cupElement('button', cup.progress && cup.progress[f.id] ? 'Fortsett' : 'Spill kamp');
+        button.type = 'button'; button.addEventListener('click', function () { cupOpenFixture(f.id); }); row.appendChild(button);
+      }
+      if (f.status === 'done') {
+        const replay = cupElement('button', 'Spill om igjen');
+        replay.type = 'button';
+        replay.title = 'Ny kamp uten å endre turneringsresultatet';
+        replay.addEventListener('click', function () {
+          playAgain(f.teams.map(cupTeam), cup.sport, cup.target);
+        });
+        row.appendChild(replay);
+      }
+      return row;
+    }
+
+    function cupPreviewBracket() {
+      const seeds = [];
+      const groups = cup.groups.map(function (group) {
+        const complete = cup.fixtures.filter(function (f) { return f.group === group.id; })
+          .every(function (f) { return f.status === 'done'; });
+        return { group: group, complete: complete, rows: complete ? cupStandings(group) : [] };
+      });
+      for (let rank = 0; rank < cup.qualifiers; rank++) {
+        groups.forEach(function (g) {
+          const row = g.rows[rank];
+          seeds.push(row
+            ? cupTeam(row.id) + ' (' + (rank + 1) + '. plass ' + g.group.name + ')'
+            : (rank + 1) + '. plass ' + g.group.name);
+        });
+      }
+      let size = 2;
+      while (size < seeds.length) size *= 2;
+      const order = cupSeedOrder(size);
+      let slots = order.map(function (seed) { return seeds[seed - 1] || null; });
+      const preview = cupElement('div', undefined, 'cup-preview');
+      preview.appendChild(cupElement('h2', 'Foreløpig sluttspill'));
+      preview.appendChild(cupElement('p', 'Lag fra ferdigspilte grupper vises med navn. Andre plasser oppdateres når gruppene er ferdige.'));
+      let matchNumber = 1;
+      for (let round = 0; slots.length > 1; round++) {
+        const box = cupElement('section', undefined, 'cup-box');
+        box.appendChild(cupElement('h3', slots.length === 2 ? 'Finale' :
+          slots.length === 4 ? 'Semifinaler' : 'Sluttspillrunde ' + (round + 1)));
+        const next = [];
+        for (let i = 0; i < slots.length; i += 2) {
+          const a = slots[i], b = slots[i + 1], number = matchNumber++;
+          const row = cupElement('div', undefined, 'cup-fixture');
+          row.appendChild(cupElement('strong', (a || 'Friplass') + ' – ' + (b || 'Friplass')));
+          row.appendChild(cupElement('span', a && b ? 'Kamp ' + number : 'Direkte videre'));
+          box.appendChild(row);
+          next.push(a && b ? 'Vinner av kamp ' + number : a || b);
+        }
+        preview.appendChild(box);
+        slots = next;
+      }
+      return preview;
+    }
+
+
+    function cupAddPlacementPool(teams, start, source) {
+      if (!teams.length) return;
+      if (teams.length === 1) { cup.placementRanks[teams[0]] = start; return; }
+      const id = 'p' + cup.placementPools.length;
+      const pool = { id: id, start: start, end: start + teams.length - 1, source: source || "knockout", matches: [], bye: null, done: false };
+      cup.placementPools.push(pool);
+      for (let i = 0; i + 1 < teams.length; i += 2) {
+        const f = cupFixture(id + '-' + (i / 2), [teams[i], teams[i+1]], null, null);
+        f.placementPool = id;
+        cup.fixtures.push(f); pool.matches.push(f.id);
+      }
+      if (teams.length % 2) pool.bye = teams[teams.length - 1];
+    }
+    function cupAdvancePlacements() {
+      if (!cup.placementEnabled || !cup.rounds.length) return;
+      cup.placementPools ||= []; cup.placementRanks ||= {}; cup.placementMainRounds ||= [];
+      if (cup.format === 'both' && !cup.groupPlacementBuilt) {
+        const groupGames = cup.fixtures.filter(function (f) { return f.group !== null; });
+        if (groupGames.every(function (f) { return f.status === 'done'; })) {
+          const tables = cup.groups.map(cupStandings);
+          let place = cup.qualifiers * cup.groups.length + 1;
+          const largest = Math.max(...tables.map(function (rows) { return rows.length; }));
+          for (let rank = cup.qualifiers; rank < largest; rank++) {
+            const teams = tables.filter(function (rows) { return rows[rank]; })
+              .map(function (rows) { return rows[rank].id; });
+            cupAddPlacementPool(teams, place, 'group');
+            place += teams.length;
+          }
+          cup.groupPlacementBuilt = true;
+        }
+      }
+      cup.rounds.forEach(function (round, index) {
+        if (cup.placementMainRounds.includes(index)) return;
+        const games = round.map(function (id) { return cup.fixtures.find(function (f) { return f.id === id; }); });
+        if (!games.every(function (f) { return f && (f.status === 'done' || f.status === 'bye'); })) return;
+        const winners = games.map(function (f) { return f.winner; }).filter(Boolean);
+        const losers = games.filter(function (f) { return f.status === 'done'; })
+          .map(function (f) { return f.teams.find(function (id) { return id !== f.winner; }); }).filter(Boolean);
+        if (index === cup.rounds.length - 1 && winners.length) cup.placementRanks[winners[0]] = 1;
+        cupAddPlacementPool(losers, winners.length + 1);
+        cup.placementMainRounds.push(index);
+      });
+      for (let i = 0; i < cup.placementPools.length; i++) {
+        const pool = cup.placementPools[i];
+        if (pool.done) continue;
+        const games = pool.matches.map(function (id) { return cup.fixtures.find(function (f) { return f.id === id; }); });
+        if (!games.every(function (f) { return f && f.status === 'done'; })) continue;
+        const winners = games.map(function (f) { return f.winner; });
+        if (pool.bye) winners.push(pool.bye);
+        const losers = games.map(function (f) { return f.teams.find(function (id) { return id !== f.winner; }); });
+        pool.done = true;
+        cupAddPlacementPool(winners, pool.start, pool.source);
+        cupAddPlacementPool(losers, pool.start + winners.length, pool.source);
+      }
+    }
+    function cupPlacementView() {
+      const box = cupElement('section', undefined, 'cup-box');
+      box.appendChild(cupElement('h2', 'Plasseringsspill'));
+      if (!cup.placementEnabled) {
+        const enable = cupElement('button', 'Aktiver plasseringsspill');
+        enable.type = 'button';
+        enable.addEventListener('click', function () {
+          cup.placementEnabled = true; cupAdvancePlacements(); cupSave(); renderCup();
+        });
+        box.appendChild(enable);
+        return box;
+      }
+      const pools = cup.placementPools || [];
+      if (!pools.length) box.appendChild(cupElement('p', 'Plasseringskampene blir klare når lag er slått ut av sluttspillet.'));
+      pools.forEach(function (pool) {
+        const section = cupElement('div');
+        section.appendChild(cupElement('h3', (pool.source === 'group' ? 'Fra gruppespillet · ' : '') + 'Plass ' + pool.start + '–' + pool.end));
+        pool.matches.forEach(function (id) {
+          const f = cup.fixtures.find(function (x) { return x.id === id; });
+          if (f) section.appendChild(cupMatchRow(f));
+        });
+        if (pool.bye) section.appendChild(cupElement('p', cupTeam(pool.bye) + ' går direkte videre i plasseringsspillet.'));
+        box.appendChild(section);
+      });
+      const ranks = Object.entries(cup.placementRanks || {}).sort(function (a, b) { return a[1] - b[1]; });
+      if (ranks.length) {
+        box.appendChild(cupElement('h3', 'Registrerte plasseringer'));
+        ranks.forEach(function (entry) { box.appendChild(cupElement('p', entry[1] + '. plass: ' + cupTeam(entry[0]))); });
+      }
+      return box;
+    }
+
+    function renderCup() {
+      cupContent.replaceChildren();
+      cupContent.appendChild(cupElement('h2', cup.name));
+      const formats = { groups: 'Gruppespill', knockout: 'Sluttspill', both: 'Gruppespill og sluttspill' };
+      cupContent.appendChild(cupElement('p', formats[cup.format]+' · Først til '+cup.target+' sett'));
+      cupContent.appendChild(cupScheduleSettings());
+      cup.groups.forEach(function (g) {
+        const box = cupElement('section', undefined, 'cup-box'); box.appendChild(cupElement('h3', g.name));
+        const table = cupElement('table'), thead = cupElement('thead'), head = cupElement('tr');
+        ['Lag','Seier','Tap','Sett','Poeng'].forEach(function (x) { head.appendChild(cupElement('th', x)); });
+        thead.appendChild(head); table.appendChild(thead);
+        const body = cupElement('tbody');
+        cupStandings(g).forEach(function (r) {
+          const tr = cupElement('tr');
+          [cupTeam(r.id),r.wins,r.losses,r.sf+'–'+r.sa,r.pf+'–'+r.pa].forEach(function (v) { tr.appendChild(cupElement('td',v)); });
+          body.appendChild(tr);
+        });
+        table.appendChild(body); const scroll = cupElement('div', undefined, 'cup-table-scroll'); scroll.appendChild(table); box.appendChild(scroll);
+        cup.fixtures.filter(function (f) { return f.group === g.id; }).forEach(function (f) { box.appendChild(cupMatchRow(f)); });
+        cupContent.appendChild(box);
+      });
+      cup.rounds.forEach(function (round, i) {
+        const box = cupElement('section', undefined, 'cup-box'), left = cup.rounds.length-i;
+        box.appendChild(cupElement('h3', left === 1 ? 'Finale' : left === 2 ? 'Semifinaler' : 'Sluttspillrunde '+(i+1)));
+        round.forEach(function (id) {
+          const f = cup.fixtures.find(function (x) { return x.id === id; }); if (f) box.appendChild(cupMatchRow(f));
+        });
+        cupContent.appendChild(box);
+      });
+      if (cup.format !== 'groups') cupContent.appendChild(cupPlacementView());
+      if (cup.format === 'both' && !cup.rounds.length) cupContent.appendChild(cupPreviewBracket());
+      if (cup.rounds.length) {
+        const last = cup.fixtures.find(function (f) { return f.id === cup.rounds[cup.rounds.length-1][0]; });
+        if (last && last.status === 'done') cupContent.appendChild(cupElement('h3','Turneringsvinner: '+cupTeam(last.winner)));
+      }
+    }
+    function cupOpenFixture(id) {
+      const f = cup.fixtures.find(function (x) { return x.id === id; });
+      if (!f || f.status !== 'ready') return;
+      if (!standaloneBackup && !state.cupFixture) standaloneBackup = { state: snapshot(), history: history.slice(), future: future.slice(), hasMatch: hasMatch };
+      const p = cup.progress && cup.progress[id];
+      if (p && validState(p.state)) {
+        state = normalize(p.state);
+        history.splice(0,history.length,...(p.history || []).filter(validState).map(normalize));
+        future.splice(0,future.length,...(p.future || []).filter(validState).map(normalize));
+      } else {
+        state = { id: newMatchId(), cupFixture: id, setScores: [], sport: cup.sport, flipped: false,
+          firstServer: 0, rallies: [], names: f.teams.map(cupTeam), scores: [0,0], sets: [0,0],
+          target: cup.target, clock: { matchMs: 0, setMs: 0, running: true } };
+        history.length = 0; future.length = 0;
+      }
+      state.cupFixture = id; cupSlide.hidden = true; showMatch(); save();
+    }
+    function cupFinish() {
+      const f = cup && cup.fixtures.find(function (x) { return x.id === state.cupFixture; });
+      const winning = matchWinner();
+      if (!f || winning === -1) return;
+      f.status = 'done'; f.winner = f.teams[winning]; f.sets = state.sets.slice();
+      if (state.forfeit === 0 || state.forfeit === 1) f.forfeit = f.teams[state.forfeit];
+      f.scores = state.setScores.map(function (s) { return s.slice(); });
+      if (cup.progress) delete cup.progress[f.id];
+      cupAdvance(); cupMaybeBracket(); cupAdvancePlacements(); cupSchedule(); cupSave();
+      state.cupFixture = null; matchVisible = false; showCup();
+    }
+    function createCup() {
+      const names = document.getElementById('cup-teams').value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      const format = document.getElementById('cup-format').value;
+      const groups = Number(document.getElementById('cup-group-count').value);
+      const qualifiers = Number(document.getElementById('cup-qualifiers').value);
+      const target = Number(document.getElementById('cup-target').value);
+      const sport = document.getElementById('cup-sport').value;
+      const schedule = cupReadSchedule('cup-schedule');
+      if (!schedule) { cupError.textContent = 'Velg gyldig starttid og kamplengde.'; return; }
+      cupError.textContent = '';
+      if (names.length < 2 || names.length > 64 || new Set(names.map(function (n) { return n.toLowerCase(); })).size !== names.length) {
+        cupError.textContent = 'Skriv inn 2–64 ulike lagnavn, ett per linje.'; return;
+      }
+      if (format !== 'knockout' && (!Number.isInteger(groups) || groups < 1 || groups > Math.floor(names.length/2))) {
+        cupError.textContent = 'Hver gruppe må ha minst to lag.'; return;
+      }
+      if (format === 'both' && (!Number.isInteger(qualifiers) || qualifiers < 1 || qualifiers > Math.floor(names.length/groups) || qualifiers*groups < 2)) {
+        cupError.textContent = 'Velg et gyldig antall lag videre fra hver gruppe.'; return;
+      }
+      if (cup && !window.confirm('Vil du opprette en ny turnering? Den aktive lagres i biblioteket.')) return;
+      if (cup && !cupArchiveCurrent()) { cupError.textContent = 'Kunne ikke bevare den aktive turneringen.'; return; }
+      const drawnNames = names.slice();
+      for (let i = drawnNames.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [drawnNames[i], drawnNames[j]] = [drawnNames[j], drawnNames[i]];
+      }
+      cup = { schedule: schedule, placementEnabled: format !== 'groups' && document.getElementById('cup-placement').checked,
+        placementPools: [], placementRanks: {}, placementMainRounds: [],
+        name: document.getElementById('cup-name').value.trim() || 'Turnering', format: format, sport: sport,
+        target: target, qualifiers: qualifiers, teams: drawnNames.map(function (name,i) { return { id: 't'+i, name: name }; }),
+        groups: [], fixtures: [], rounds: [], progress: {} };
+      if (format !== 'knockout') {
+        for (let i = 0; i < groups; i++) cup.groups.push({ id: 'g'+i, name: 'Gruppe '+(i+1), teams: [] });
+        cup.teams.forEach(function (t,i) { cup.groups[i%groups].teams.push(t.id); });
+        cup.groups.forEach(function (g) {
+          for (let a = 0; a < g.teams.length; a++) for (let b = a+1; b < g.teams.length; b++)
+            cup.fixtures.push(cupFixture(g.id+'-'+a+'-'+b,[g.teams[a],g.teams[b]],g.id,null));
+        });
+      } else cupBuildBracket(cup.teams.map(function (t) { return t.id; }));
+      if (cupSave()) showCup();
+    }
+    function cupFormatFields() {
+      const format = document.getElementById('cup-format').value;
+      document.getElementById('cup-placement-field').hidden = format === 'groups';
+      document.getElementById('cup-group-fields').hidden = format === 'knockout';
+      document.getElementById('cup-qualifier-field').hidden = format !== 'both';
+    }
+
+    function cupLocalTime(ms) {
+      if (!Number.isFinite(ms)) return '';
+      const d = new Date(ms);
+      const pad = function (n) { return String(n).padStart(2, '0'); };
+      return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function cupDefaultStart() {
+      return Math.ceil(Date.now() / 900000) * 900000;
+    }
+    function cupReadSchedule(prefix) {
+      const mode = document.getElementById(prefix+'-mode').value;
+      const start = new Date(document.getElementById(prefix+'-start').value).getTime();
+      const minutes = Number(document.getElementById(prefix+'-duration').value);
+      const courts = Number(document.getElementById(prefix+'-courts').value);
+      if (!Number.isInteger(courts) || courts < 1 || courts > 32) return null;
+      if (!['manual','auto'].includes(mode) || !Number.isFinite(start) ||
+          !Number.isInteger(minutes) || minutes < 1 || minutes > 480) return null;
+      return { mode: mode, start: start, minutes: minutes, courts: courts };
+    }
+    function cupSchedule() {
+      if (!cup || !cup.schedule || cup.schedule.mode !== 'auto') return;
+      const duration = cup.schedule.minutes * 60000;
+      const count = cup.schedule.courts || 1;
+      const courtFree = Array(count).fill(cup.schedule.start);
+      const teamFree = new Map();
+      const byId = new Map(cup.fixtures.map(function (f) { return [f.id, f]; }));
+      function reserve(f, time, court) {
+        f.time = time; f.court = court;
+        courtFree[court-1] = Math.max(courtFree[court-1], time + duration);
+        f.teams.filter(Boolean).forEach(function (id) {
+          teamFree.set(id, Math.max(teamFree.get(id) || 0, time + 2*duration));
+        });
+      }
+      cup.fixtures.filter(function (f) { return Number.isFinite(f.time); }).forEach(function (f) {
+        const court = Number.isInteger(f.court) && f.court >= 1 && f.court <= count ? f.court : 1;
+        reserve(f, f.time, court);
+      });
+      function sourceReady(id, seen) {
+        if (seen.has(id)) return Infinity;
+        seen.add(id);
+        const f = byId.get(id);
+        if (!f) return Infinity;
+        if (Number.isFinite(f.time)) return f.time + 2*duration;
+        if (f.status === 'bye') return f.sources
+          ? Math.max(cup.schedule.start, ...f.sources.map(function (s) { return sourceReady(s, new Set(seen)); }))
+          : cup.schedule.start;
+        return Infinity;
+      }
+      const pending = cup.fixtures.filter(function (f) {
+        return f.status !== 'bye' && f.status !== 'done' && !Number.isFinite(f.time);
+      });
+      while (pending.length) {
+        let best = -1, bestTime = Infinity, bestCourt = 1;
+        pending.forEach(function (f, index) {
+          const dependencies = f.sources ? f.sources.map(function (id) { return sourceReady(id, new Set()); }) : [];
+          const teams = f.teams.filter(Boolean).map(function (id) { return teamFree.get(id) || 0; });
+          courtFree.forEach(function (free, court) {
+            const time = Math.max(free, cup.schedule.start, ...dependencies, ...teams);
+            if (time < bestTime) { best = index; bestTime = time; bestCourt = court+1; }
+          });
+        });
+        if (best === -1 || !Number.isFinite(bestTime)) break;
+        reserve(pending.splice(best, 1)[0], bestTime, bestCourt);
+      }
+    }
+    function cupScheduleRow(f) {
+      const box = cupElement('div', undefined, 'cup-time');
+      if (f.status === 'bye') return box;
+      const label = Number.isFinite(f.time) ? new Date(f.time).toLocaleString('nb-NO', {
+        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+      }) : 'Tid ikke satt';
+      if (cup.schedule && cup.schedule.mode === 'manual' && f.status !== 'done') {
+        const input = document.createElement('input');
+        input.type = 'datetime-local';
+        input.value = cupLocalTime(f.time);
+        input.setAttribute('aria-label', 'Kamptid');
+        input.addEventListener('change', function () {
+          const time = input.value ? new Date(input.value).getTime() : NaN;
+          if (Number.isFinite(time) && time < cup.schedule.start) {
+            input.setCustomValidity('Kamptiden kan ikke være før turneringsstart.');
+            input.reportValidity(); input.value = cupLocalTime(f.time); input.setCustomValidity(''); return;
+          }
+          if (Number.isFinite(time)) f.time = time; else delete f.time;
+          cupSave();
+        });
+        box.appendChild(input);
+        const court = document.createElement('select');
+        court.setAttribute('aria-label', 'Bane for kampen');
+        for (let i = 1; i <= (cup.schedule.courts || 1); i++) {
+          const option = document.createElement('option'); option.value = String(i); option.textContent = 'Bane ' + i; court.appendChild(option);
+        }
+        court.value = String(f.court || 1);
+        court.addEventListener('change', function () { f.court = Number(court.value); cupSave(); });
+        box.appendChild(court);
+      } else box.textContent = label + (Number.isFinite(f.time) && f.court ? ' · Bane ' + f.court : '');
+      return box;
+    }
+    function cupScheduleSettings() {
+      const details = cupElement('details', undefined, 'cup-schedule-settings');
+      const summary = cupElement('summary', 'Innstillinger for kamptider');
+      details.appendChild(summary);
+      const form = cupElement('form');
+      const mode = document.createElement('select');
+      [['auto','Automatisk'],['manual','Manuelt']].forEach(function (pair) {
+        const opt = document.createElement('option'); opt.value = pair[0]; opt.textContent = pair[1]; mode.appendChild(opt);
+      });
+      mode.value = cup.schedule ? cup.schedule.mode : 'auto';
+      const start = document.createElement('input'); start.type = 'datetime-local'; start.required = true;
+      start.value = cupLocalTime(cup.schedule ? cup.schedule.start : cupDefaultStart());
+      const duration = document.createElement('input'); duration.type = 'number'; duration.min = '1'; duration.max = '480'; duration.required = true;
+      duration.value = String(cup.schedule ? cup.schedule.minutes : 30);
+      const courts = document.createElement('input'); courts.type = 'number'; courts.min = '1'; courts.max = '32'; courts.required = true;
+      courts.value = String(cup.schedule ? cup.schedule.courts || 1 : 1);
+      [['Metode',mode],['Turneringsstart',start],['Minutter per kamp',duration],['Antall baner',courts]].forEach(function (pair) {
+        const label = cupElement('label', pair[0]); label.appendChild(pair[1]); form.appendChild(label);
+      });
+      const button = cupElement('button','Lagre tidsoppsett'); button.type = 'submit'; form.appendChild(button);
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const time = new Date(start.value).getTime(), minutes = Number(duration.value), courtCount = Number(courts.value);
+        if (!Number.isFinite(time) || !Number.isInteger(minutes) || minutes < 1 || minutes > 480 || !Number.isInteger(courtCount) || courtCount < 1 || courtCount > 32) return;
+        if (mode.value === 'auto' && !window.confirm('Beregn nye tider for alle kamper som ikke er ferdige?')) return;
+        cup.schedule = { mode: mode.value, start: time, minutes: minutes, courts: courtCount };
+        if (mode.value === 'auto') cup.fixtures.forEach(function (f) { if (f.status !== 'done') { delete f.time; delete f.court; } });
+        cupSchedule(); cupSave(); renderCup();
+      });
+      details.appendChild(form);
+      return details;
+    }
+    function cupInitScheduleFields() {
+      const start = document.getElementById('cup-schedule-start');
+      if (!start.value) start.value = cupLocalTime(cupDefaultStart());
+    }
+
+
+    document.getElementById('cup-library-open').addEventListener('click', showArchive);
+    document.getElementById('cup-library-back').addEventListener('click', showCup);
+    document.getElementById('cup-save-copy').addEventListener('click', function () {
+      if (cupArchiveCurrent()) document.getElementById('cup-save-status').textContent = 'Turneringen er lagret under Lagrede kamper.';
+      else document.getElementById('cup-save-status').textContent = 'Kunne ikke lagre turneringen.';
+    });
+    document.getElementById('open-cup').addEventListener('click', showCup);
+    document.getElementById('cup-to-setup').addEventListener('click', showSetup);
+    cupBack.addEventListener('click', showCup);
+    document.getElementById('cup-new').addEventListener('click', function () {
+      cupForm.hidden = false; cupOverview.hidden = true; document.getElementById('cup-cancel').hidden = false; cupError.textContent = ''; cupFormatFields();
+    });
+    document.getElementById('cup-format').addEventListener('change', cupFormatFields);
+    cupForm.addEventListener('submit', function (event) { event.preventDefault(); createCup(); });
+    cupFormatFields();
+    document.getElementById('cup-cancel').addEventListener('click', function () {
+      cupForm.hidden = true; cupOverview.hidden = false; cupError.textContent = '';
+    });
+    cupInitScheduleFields();
+    showSetup();
+  
+})();
+</script>
+</body>
+</html>
