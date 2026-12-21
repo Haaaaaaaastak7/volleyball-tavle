@@ -264,40 +264,42 @@
   </main>
   
   <script>
-
 (async function () {
-  const endpoint = 'https://xndkvsvrpkoftcevnslb.supabase.co/rest/v1/volleyball_sync';
-  const headers = { apikey: 'sb_publishable_Truq-RMutlOFAlPIJT4aEg_57iJUGrL', 'Content-Type': 'application/json' };
-  const keys = ['junior-volleyball-match-v2', 'junior-volleyball-saved-matches',
-    'junior-volleyball-tournament-library', 'junior-volleyball-tournament-v1'];
+  const base = 'https://fra.cloud.appwrite.io/v1/tablesdb/6b299c4700109989b562/tables/volleyball_sync/rows';
+  const headers = { 'Content-Type': 'application/json', 'X-Appwrite-Project': '6b299b4e000ce8c5d512' };
+  const ids = {
+    'junior-volleyball-match-v2': 'active-match',
+    'junior-volleyball-saved-matches': 'saved-matches',
+    'junior-volleyball-tournament-library': 'tournament-library',
+    'junior-volleyball-tournament-v1': 'active-tournament'
+  };
   const originalSet = Storage.prototype.setItem;
   const originalRemove = Storage.prototype.removeItem;
+  const dirty = new Map(), seen = new Set();
+  let chain = Promise.resolve(), pending = 0, busy = false;
   const status = document.createElement('div');
   status.setAttribute('role', 'status');
   status.style.cssText = 'position:fixed;bottom:8px;left:8px;z-index:9999;background:#263238;color:white;padding:8px 12px;border-radius:6px;font:14px system-ui;max-width:90vw';
   document.body.appendChild(status);
   function message(t) { status.textContent = t; status.hidden = !t; }
-  let pending = 0, chain = Promise.resolve(), busy = false, connected = false;
-  const dirty = new Set(); const seen = new Set();
   async function request(url, options) {
-    const response = await fetch(url, Object.assign({}, options, { headers: Object.assign({}, headers, options && options.headers) }));
+    const response = await fetch(url, Object.assign({}, options, { headers }));
     if (!response.ok) throw new Error('HTTP ' + response.status);
     return response;
   }
   function queue(key, value) {
-    dirty.add(key); pending++;
+    dirty.set(key, value); pending++;
     chain = chain.catch(function () {}).then(async function () {
       try {
         if (value === null) {
-          await request(endpoint + '?id=eq.' + encodeURIComponent(key), { method: 'DELETE' });
+          try { await request(base + '/' + ids[key], { method: 'DELETE' }); }
+          catch (e) { if (e.message !== 'HTTP 404') throw e; }
         } else {
-          await request(endpoint, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
-            body: JSON.stringify({ id: key, data: value }) });
+          await request(base + '/' + ids[key], { method: 'PUT', body: JSON.stringify({ data: { data: value } }) });
         }
-        if (localStorage.getItem(key) === value) dirty.delete(key);
-        connected = true;
+        if (dirty.get(key) === value) dirty.delete(key);
         message('');
-      } catch (e) { message('Kunne ikke synkronisere. Endringer lagres lokalt og forsøkes igjen.'); }
+      } catch (e) { message('Lagring til Appwrite feilet: ' + e.message + '. Prøver igjen.'); }
       finally { pending--; }
     });
   }
@@ -305,42 +307,41 @@
     if (busy || pending || (!initial && document.hidden)) return;
     busy = true;
     try {
-      for (const key of Array.from(dirty)) queue(key, localStorage.getItem(key));
+      for (const [key, value] of dirty) queue(key, value);
       if (pending) return;
-      const response = await request(endpoint + '?select=id,data');
-      const rows = await response.json();
-      if (!Array.isArray(rows) || pending) return;
+      const response = await request(base);
+      const result = await response.json();
+      if (pending || !Array.isArray(result.rows)) return;
+      const rows = new Map(result.rows.map(function (row) { return [row.$id, row]; }));
       let changed = false;
-      for (const row of rows) {
-        if (keys.includes(row.id)) seen.add(row.id);
-        if (!keys.includes(row.id) || dirty.has(row.id) || typeof row.data !== 'string') continue;
-        if (localStorage.getItem(row.id) !== row.data) {
-          originalSet.call(localStorage, row.id, row.data); changed = true;
+      for (const [key, id] of Object.entries(ids)) {
+        if (dirty.has(key)) continue;
+        const row = rows.get(id);
+        if (row && typeof row.data === 'string') {
+          seen.add(key);
+          if (localStorage.getItem(key) !== row.data) {
+            originalSet.call(localStorage, key, row.data); changed = true;
+          }
+        } else if (!initial && seen.has(key) && localStorage.getItem(key) !== null) {
+          originalRemove.call(localStorage, key); seen.delete(key); changed = true;
         }
       }
-      if (!initial && connected) {
-        const present = new Set(rows.map(r => r.id));
-        for (const key of keys) if (seen.has(key) && !present.has(key) && !dirty.has(key) && localStorage.getItem(key) !== null) {
-          originalRemove.call(localStorage, key); changed = true;
-        }
-      }
-      connected = true; message('');
+      message('');
       if (changed && !initial) location.reload();
-    } catch (e) { message('Ingen forbindelse til Supabase. Viser lokale data.'); }
+    } catch (e) { message('Kunne ikke hente fra Appwrite: ' + e.message + '. Viser lokale data.'); }
     finally { busy = false; }
   }
   await pull(true);
   Storage.prototype.setItem = function (key, value) {
     originalSet.call(this, key, value);
-    if (this === localStorage && keys.includes(key)) queue(key, String(value));
+    if (this === localStorage && Object.hasOwn(ids, key)) queue(key, String(value));
   };
   Storage.prototype.removeItem = function (key) {
     originalRemove.call(this, key);
-    if (this === localStorage && keys.includes(key)) queue(key, null);
+    if (this === localStorage && Object.hasOwn(ids, key)) queue(key, null);
   };
   setInterval(function () { pull(false); }, 4000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(false); });
-
 
     const matchTime = document.getElementById('match-time');
     const setTime = document.getElementById('set-time');
