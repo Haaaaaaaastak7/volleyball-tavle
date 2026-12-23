@@ -114,7 +114,10 @@
       .banner-ball { width: 38px; height: 38px; }
     }
 .banner-ball { background: white; border-radius: 50%; padding: 3px; object-fit: contain; }
-</style>
+    .cup-versus { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; flex: 1 1 260px; }
+    .cup-versus span { padding: .35rem .6rem; border-radius: 6px; background: #f1eefb; color: #28166f; font-weight: 600; }
+    .cup-versus b { font-size: .85rem; color: #475569; }
+  </style>
 </head>
 <body>
   <header><img class="rival-logo" alt="Sportsklubben Rival" src="data:image/png;base64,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">
@@ -1130,82 +1133,209 @@
       if (className) el.className = className;
       return el;
     }
+
+
+    function cupGameList() {
+      const plan = cupEnsurePlacementPlan();
+      let main;
+      if (Array.isArray(cup.playoffPlan) && cup.playoffPlan.length) {
+        main = cup.playoffPlan.filter(function (f) { return f.status !== 'bye'; });
+      } else if (cup.rounds.length) {
+        const present = new Map();
+        main = [];
+        cup.rounds.forEach(function (round, index) {
+          round.forEach(function (id) {
+            const f=cup.fixtures.find(function (g) { return g.id===id; });
+            if (!f) return;
+            const count=index===0 ? f.teams.filter(Boolean).length :
+              (f.sources||[]).reduce(function (n,src) { return n+(present.get(src)||0); },0);
+            present.set(id,count ? 1 : 0);
+            if (count>1) main.push(f);
+          });
+        });
+      } else main = cupEnsurePlayoffPlan().filter(function (f) { return f.status !== 'bye'; });
+      const groups = cup.fixtures.filter(function (f) { return f.group !== null; });
+      return groups.concat(main, plan);
+    }
+    function cupGameNumber(id) {
+      const games = cupGameList();
+      const index = games.findIndex(function (f) { return f.id === id || f.actualId === id; });
+      return index < 0 || games.length >= 10000 ? 'error' : String(index+1).padStart(4,'0');
+    }
+    function cupPlayoffNumber(id) { return cupGameNumber(id); }
+    function cupPlacementNumber(id) { return cupGameNumber(id); }
+    function cupSlotText(slot) {
+      if (!slot) return 'Uavklart lag';
+      if (!slot.source) {
+        const match = (slot.label || '').match(/^(\d+)\. plass (.+)$/);
+        if (match) {
+          const group = cup.groups.find(function (g) { return g.name === match[2]; });
+          if (group) {
+            const games = cup.fixtures.filter(function (f) { return f.group === group.id; });
+            if (games.length && games.every(function (f) { return f.status === 'done'; })) {
+              const placed = cupStandings(group)[Number(match[1])-1];
+              if (placed) return cupTeam(placed.id);
+            }
+          }
+        }
+        return slot.label || 'Uavklart lag';
+      }
+      const planned = (cup.placementPlan || []).find(function (p) { return p.id === slot.source; });
+      const fixtureId = planned && planned.actualId ? planned.actualId : slot.source;
+      const fixture = cup.fixtures.find(function (f) { return f.id === fixtureId; });
+      if (fixture && (fixture.status === 'done' || fixture.status === 'bye') && fixture.winner) {
+        const team = slot.outcome === 'loser'
+          ? fixture.teams.find(function (id) { return id && id !== fixture.winner; })
+          : fixture.winner;
+        if (team) return cupTeam(team);
+      }
+      const number = slot.source.startsWith('placement-') ? cupPlacementNumber(slot.source) : cupPlayoffNumber(slot.source);
+      const kind = slot.source.startsWith('placement-') ? 'plasseringskamp ' : 'kamp ';
+      return (slot.outcome === 'loser' ? 'Taper av ' : 'Vinner av ')+kind+number;
+    }
+    function cupVersus(a, b) {
+      const el = cupElement('div', undefined, 'cup-versus');
+      el.appendChild(cupElement('span', a));
+      el.appendChild(cupElement('b', 'mot'));
+      el.appendChild(cupElement('span', b));
+      return el;
+    }
+
+    function cupMatchTitle(f) {
+      if (f.status === 'bye' || !cupGameList().some(function (g) { return g.id===f.id || g.actualId===f.id; })) return 'Friplass';
+      return 'Kamp '+cupGameNumber(f.id);
+    }
+    function cupPhase(f) {
+      if (f.group !== null && f.group !== undefined) return 0;
+      if (f.placementPool || f.id.startsWith('placement-') ||
+          (cup.placementPlan || []).some(function (p) { return p.actualId === f.id; })) return 2;
+      return 1;
+    }
+    function cupCanPlay(f) {
+      const phase = cupPhase(f);
+      if (phase === 0) return true;
+      if (cup.fixtures.some(function (g) { return cupPhase(g) === 0 && g.status !== 'done'; })) return false;
+      if (phase === 1) return true;
+      if (cup.format === 'both' && !cup.rounds.length) return false;
+      return cup.rounds.flat().every(function (id) {
+        const game = cup.fixtures.find(function (g) { return g.id === id; });
+        return game && (game.status === 'done' || game.status === 'bye');
+      });
+    }
+    function cupMatchSlot(f, index) {
+      const team = f.teams[index];
+      const planned = (cup.placementPlan || []).find(function (p) { return p.actualId === f.id; });
+      let source = '';
+      if (planned && planned.participants) source = cupSlotText(planned.participants[index]);
+      else if (f.sources && f.sources[index]) source = cupSlotText({source:f.sources[index],outcome:'winner'});
+      if (team) return cupTeam(team);
+      return source || 'Uavklart lag';
+    }
+
+    function cupPlaceText(start, end) {
+      if (!Number.isFinite(start) || !Number.isFinite(end)) return '';
+      return start === end ? start+'. plass' : start+'.–'+end+'. plass';
+    }
+    function cupRoundPlaces(round) {
+      const plan = cup.playoffPlan || [];
+      const rounds = cup.rounds.length ? cup.rounds : Array.from(
+        {length:plan.length ? Math.max(...plan.map(function (f) { return f.round; }))+1 : 0},
+        function (_, i) { return plan.filter(function (f) { return f.round === i; }).map(function (f) { return f.id; }); });
+      const games = cup.fixtures.concat(plan), present = new Map();
+      for (let r = 0; r <= round && r < rounds.length; r++) {
+        let entrants = 0;
+        rounds[r].forEach(function (id) {
+          const f = games.find(function (x) { return x.id === id; });
+          if (!f) return;
+          const n = r === 0 ? (f.teams && f.teams.length ? f.teams.filter(Boolean).length : f.status === 'bye' ? 1 : 2) :
+            (f.sources || []).reduce(function (sum, source) { return sum + (present.get(source) || 0); }, 0);
+          entrants += n; present.set(id, n ? 1 : 0);
+        });
+        if (r === round) return cupPlaceText(1, entrants);
+      }
+      return '';
+    }
+    function cupPlannedPlace(p) {
+      const match = (p.label || '').match(/plass (\d+)–(\d+)/);
+      return match ? cupPlaceText(Number(match[1]), Number(match[2])) : '';
+    }
+    function cupMatchPlace(f) {
+      const planned = (cup.placementPlan || []).find(function (p) { return p.actualId === f.id; });
+      if (planned) return cupPlannedPlace(planned);
+      const pool = (cup.placementPools || []).find(function (p) { return p.id === f.placementPool; });
+      if (pool) return cupPlaceText(pool.start, pool.end);
+      return /^k\d+-\d+$/.test(f.id) ? cupRoundPlaces(f.round) : '';
+    }
+    function cupMatchHeading(title, place) {
+      return cupElement('strong', title+(place ? ' · '+place : ''), 'cup-match-heading');
+    }
     function cupMatchRow(f) {
       const row = cupElement('div', undefined, 'cup-fixture');
-      row.appendChild(cupElement('strong', cupTeam(f.teams[0])+' – '+cupTeam(f.teams[1])));
-      const label = f.status === 'done' ? (f.forfeit ? 'WO · ' : '')+f.sets[0]+'–'+f.sets[1]+' sett' :
-        f.status === 'bye' ? 'Direkte videre: '+cupTeam(f.winner) : f.status === 'waiting' ? 'Venter på lag' :
-        cup.progress && cup.progress[f.id] ? 'Påbegynt' : 'Klar';
-      row.appendChild(cupElement('span', label));
-      row.appendChild(cupScheduleRow(f));
+      const title = cupMatchTitle(f);
+      if (title) {
+        row.appendChild(cupMatchHeading(title, cupMatchPlace(f)));
+        row.appendChild(cupVersus(cupMatchSlot(f, 0), cupMatchSlot(f, 1)));
+      } else row.appendChild(cupElement('strong', cupTeam(f.teams[0])+' – '+cupTeam(f.teams[1])));
+      if (!title || (f.group !== null && f.group !== undefined)) {
+        const label = f.status === 'done' ? (f.forfeit ? 'WO · ' : '')+f.sets[0]+'–'+f.sets[1]+' sett' :
+          f.status === 'bye' ? 'Direkte videre: '+cupTeam(f.winner) : f.status === 'waiting' ? 'Venter på lag' :
+          cup.progress && cup.progress[f.id] ? 'Påbegynt' : 'Klar';
+        row.appendChild(cupElement('span', label));
+      } else if (f.status === 'bye') row.appendChild(cupElement('span', 'Direkte videre'));
+      if (f.status !== 'bye') row.appendChild(cupScheduleRow(f));
       if (f.status === 'ready') {
         const button = cupElement('button', cup.progress && cup.progress[f.id] ? 'Fortsett' : 'Spill kamp');
+        button.disabled = !cupCanPlay(f);
         button.type = 'button'; button.addEventListener('click', function () { cupOpenFixture(f.id); }); row.appendChild(button);
       }
       if (f.status === 'done') {
         const replay = cupElement('button', 'Spill om igjen');
-        replay.type = 'button';
-        replay.title = 'Ny kamp uten å endre turneringsresultatet';
-        replay.addEventListener('click', function () {
-          playAgain(f.teams.map(cupTeam), cup.sport, cup.target);
-        });
+        replay.type = 'button'; replay.title = 'Ny kamp uten å endre turneringsresultatet';
+        replay.addEventListener('click', function () { playAgain(f.teams.map(cupTeam), cup.sport, cup.target); });
         row.appendChild(replay);
       }
       return row;
     }
-
     function cupPreviewBracket() {
       const seeds = [];
       const groups = cup.groups.map(function (group) {
         const complete = cup.fixtures.filter(function (f) { return f.group === group.id; })
           .every(function (f) { return f.status === 'done'; });
-        return { group: group, complete: complete, rows: complete ? cupStandings(group) : [] };
+        return { group: group, rows: complete ? cupStandings(group) : [] };
       });
-      for (let rank = 0; rank < cup.qualifiers; rank++) {
-        groups.forEach(function (g) {
-          const row = g.rows[rank];
-          seeds.push(row
-            ? cupTeam(row.id) + ' (' + (rank + 1) + '. plass ' + g.group.name + ')'
-            : (rank + 1) + '. plass ' + g.group.name);
-        });
-      }
-      let size = 2;
-      while (size < seeds.length) size *= 2;
-      const order = cupSeedOrder(size);
-      let slots = order.map(function (seed) { return seeds[seed - 1] || null; });
-      const preview = cupElement('div', undefined, 'cup-preview');
-      preview.appendChild(cupElement('h2', 'Foreløpig sluttspill'));
+      for (let rank = 0; rank < cup.qualifiers; rank++) groups.forEach(function (g) {
+        const row = g.rows[rank];
+        seeds.push(row ? cupTeam(row.id) : (rank+1)+'. plass '+g.group.name);
+      });
+      let size = 2; while (size < seeds.length) size *= 2;
+      let slots = cupSeedOrder(size).map(function (seed) { return seeds[seed-1] || null; });
+      const preview = cupElement('section', undefined, 'cup-box');
+      preview.appendChild(cupElement('h2', 'Sluttspill'));
       const plan = cupEnsurePlayoffPlan();
-      preview.appendChild(cupElement('p', 'Tidene er foreløpige til gruppene er ferdige. Lag fra ferdigspilte grupper vises med navn.'));
-      let matchNumber = 1;
       for (let round = 0; slots.length > 1; round++) {
-        const box = cupElement('section', undefined, 'cup-box');
-        box.appendChild(cupElement('h3', slots.length === 2 ? 'Finale' :
-          slots.length === 4 ? 'Semifinaler' : 'Sluttspillrunde ' + (round + 1)));
         const next = [];
         for (let i = 0; i < slots.length; i += 2) {
-          const a = slots[i], b = slots[i + 1], number = matchNumber++;
+          const a = slots[i], b = slots[i+1], id = 'k'+round+'-'+(i/2);
+          const number = cupPlayoffNumber(id);
           const row = cupElement('div', undefined, 'cup-fixture');
-          row.appendChild(cupElement('strong', (a || 'Friplass') + ' – ' + (b || 'Friplass')));
-          row.appendChild(cupElement('span', a && b ? 'Kamp ' + number : 'Direkte videre'));
-          const scheduled = plan.find(function (f) { return f.id === 'k'+round+'-'+(i/2); });
+          row.appendChild(cupMatchHeading(plan.some(function (f) { return f.id===id && f.status==='bye'; }) ? 'Friplass' : 'Kamp '+number, cupRoundPlaces(round)));
+          row.appendChild(cupVersus(a || 'Friplass', b || 'Friplass'));
+          const scheduled = plan.find(function (f) { return f.id === id; });
           if (scheduled && scheduled.status !== 'bye') row.appendChild(cupScheduleRow(scheduled));
-          box.appendChild(row);
-          next.push(a && b ? 'Vinner av kamp ' + number : a || b);
+          else row.appendChild(cupElement('span', 'Direkte videre'));
+          preview.appendChild(row);
+          next.push(a && b ? 'Vinner av kamp '+number : a || b);
         }
-        preview.appendChild(box);
         slots = next;
       }
       return preview;
     }
-
-
-
     function cupEnsurePlacementPlan() {
       if (!cup || !cup.placementEnabled || cup.format === 'groups') return [];
-      if (Array.isArray(cup.placementPlan)) return cup.placementPlan;
+      if (Array.isArray(cup.placementPlan) && cup.placementPlan.every(function (p) { return Array.isArray(p.participants); })) return cup.placementPlan;
+      const oldPlan = new Map((cup.placementPlan || []).map(function (p) { return [p.id,p]; }));
       const plan = [];
-      function pool(start, count, sources, label) {
+      function pool(start, count, sources, label, slots) {
         if (count < 2) return;
         const matches = [];
         const existing = (cup.placementPools || []).find(function (p) {
@@ -1214,7 +1344,13 @@
         for (let i = 0; i < Math.floor(count / 2); i++) {
           const id = 'placement-'+start+'-'+count+'-'+i;
           const f = { id: id, status: 'waiting', teams: [], sources: sources.slice(),
-            label: label+' · plass '+start+'–'+(start+count-1), number: i+1 };
+            label: label+' · plass '+start+'–'+(start+count-1), number: i+1,
+            participants: [slots[i*2], slots[i*2+1]] };
+          const old = oldPlan.get(id);
+          if (old) {
+            if (Number.isFinite(old.time)) { f.time = old.time; f.court = old.court; }
+            if (old.actualId) f.actualId = old.actualId;
+          }
           if (existing && existing.matches[i]) {
             const actual = cup.fixtures.find(function (x) { return x.id === existing.matches[i]; });
             if (actual) {
@@ -1225,8 +1361,11 @@
           plan.push(f); matches.push(id);
         }
         const winners = Math.ceil(count / 2), losers = Math.floor(count / 2);
-        pool(start, winners, matches, 'Vinnere av plasseringsspill '+start+'–'+(start+count-1));
-        pool(start+winners, losers, matches, 'Tapere av plasseringsspill '+start+'–'+(start+count-1));
+        const winSlots = matches.map(function (id) { return {source:id,outcome:'winner'}; });
+        if (count % 2) winSlots.push(slots[count-1]);
+        const loseSlots = matches.map(function (id) { return {source:id,outcome:'loser'}; });
+        pool(start, winners, matches, 'Vinnere av plasseringsspill '+start+'–'+(start+count-1), winSlots);
+        pool(start+winners, losers, matches, 'Tapere av plasseringsspill '+start+'–'+(start+count-1), loseSlots);
       }
       if (cup.format === 'both') {
         const groupIds = cup.fixtures.filter(function (f) { return f.group !== null; }).map(function (f) { return f.id; });
@@ -1234,7 +1373,9 @@
         const largest = Math.max(...cup.groups.map(function (g) { return g.teams.length; }));
         for (let rank = cup.qualifiers; rank < largest; rank++) {
           const count = cup.groups.filter(function (g) { return g.teams.length > rank; }).length;
-          pool(place, count, groupIds, 'Lag fra '+(rank+1)+'. plass i gruppene');
+          const slots = cup.groups.filter(function (g) { return g.teams.length > rank; })
+            .map(function (g) { return {label:(rank+1)+'. plass '+g.name}; });
+          pool(place, count, groupIds, 'Lag fra '+(rank+1)+'. plass i gruppene', slots);
           place += count;
         }
       }
@@ -1244,17 +1385,17 @@
           function (_, i) { return virtual.filter(function (f) { return f.round === i; }).map(function (f) { return f.id; }); });
       const present = new Map(), allMain = cup.fixtures.concat(virtual);
       rounds.forEach(function (round, index) {
-        let winners = 0, losers = 0;
+        let winners = 0, losers = 0; const loserSlots = [];
         round.forEach(function (id) {
           const f = allMain.find(function (x) { return x.id === id; });
           if (!f) return;
           const count = index === 0 ? (f.status === 'bye' ? 1 : (f.teams.length ? f.teams.filter(Boolean).length : 2)) :
             (f.sources || []).reduce(function (n, src) { return n + (present.get(src) || 0); }, 0);
           if (count > 0) winners++;
-          if (count > 1) losers++;
+          if (count > 1) { losers++; loserSlots.push({source:id,outcome:'loser'}); }
           present.set(id, count > 0 ? 1 : 0);
         });
-        pool(winners+1, losers, round, 'Tapere av sluttspillrunde '+(index+1));
+        pool(winners+1, losers, round, 'Tapere av sluttspillrunde '+(index+1), loserSlots);
       });
       cup.placementPlan = plan;
       return plan;
@@ -1335,25 +1476,25 @@
       const upcoming = cupEnsurePlacementPlan().filter(function (p) { return !p.actualId; });
       if (upcoming.length) {
         const preview = cupElement('div', undefined, 'cup-preview');
-        preview.appendChild(cupElement('h3', 'Planlagte plasseringskamper'));
-        preview.appendChild(cupElement('p', 'Lagene vises når de er klare. Tid og bane er foreløpige.'));
+
         upcoming.forEach(function (p) {
           const row = cupElement('div', undefined, 'cup-fixture');
-          row.appendChild(cupElement('strong', p.label+' · kamp '+p.number));
+          row.appendChild(cupMatchHeading('Kamp '+cupPlacementNumber(p.id), cupPlannedPlace(p)));
+          row.appendChild(cupVersus(cupSlotText(p.participants[0]), cupSlotText(p.participants[1])));
           row.appendChild(cupScheduleRow(p)); preview.appendChild(row);
         });
         box.appendChild(preview);
       }
       const pools = cup.placementPools || [];
-      if (!pools.length) box.appendChild(cupElement('p', 'Plasseringskampene blir klare når lag er slått ut av sluttspillet.'));
+
       pools.forEach(function (pool) {
         const section = cupElement('div');
-        section.appendChild(cupElement('h3', (pool.source === 'group' ? 'Fra gruppespillet · ' : '') + 'Plass ' + pool.start + '–' + pool.end));
+
         pool.matches.forEach(function (id) {
           const f = cup.fixtures.find(function (x) { return x.id === id; });
           if (f) section.appendChild(cupMatchRow(f));
         });
-        if (pool.bye) section.appendChild(cupElement('p', cupTeam(pool.bye) + ' går direkte videre i plasseringsspillet.'));
+  
         box.appendChild(section);
       });
       const ranks = Object.entries(cup.placementRanks || {}).sort(function (a, b) { return a[1] - b[1]; });
@@ -1387,7 +1528,7 @@
       });
       cup.rounds.forEach(function (round, i) {
         const box = cupElement('section', undefined, 'cup-box'), left = cup.rounds.length-i;
-        box.appendChild(cupElement('h3', left === 1 ? 'Finale' : left === 2 ? 'Semifinaler' : 'Sluttspillrunde '+(i+1)));
+
         round.forEach(function (id) {
           const f = cup.fixtures.find(function (x) { return x.id === id; }); if (f) box.appendChild(cupMatchRow(f));
         });
@@ -1402,7 +1543,7 @@
     }
     function cupOpenFixture(id) {
       const f = cup.fixtures.find(function (x) { return x.id === id; });
-      if (!f || f.status !== 'ready') return;
+      if (!f || f.status !== 'ready' || !cupCanPlay(f)) return;
       if (!standaloneBackup && !state.cupFixture) standaloneBackup = { state: snapshot(), history: history.slice(), future: future.slice(), hasMatch: hasMatch };
       const p = cup.progress && cup.progress[id];
       if (p && validState(p.state)) {
@@ -1495,56 +1636,77 @@
           !Number.isInteger(minutes) || minutes < 1 || minutes > 480) return null;
       return { mode: mode, start: start, minutes: minutes, courts: courts };
     }
+
     function cupSchedule() {
       if (!cup) return;
       const placementPlan = cupEnsurePlacementPlan();
       if (!cup.schedule || cup.schedule.mode !== 'auto') return;
-      const duration = cup.schedule.minutes * 60000;
-      const count = cup.schedule.courts || 1;
-      const courtFree = Array(count).fill(cup.schedule.start);
-      const teamFree = new Map();
+      const duration = cup.schedule.minutes * 60000, count = cup.schedule.courts || 1;
+      const courtFree = Array(count).fill(cup.schedule.start), teamFree = new Map();
       const planned = cupEnsurePlayoffPlan();
       const allGames = cup.fixtures.concat(planned, placementPlan.filter(function (p) { return !p.actualId; }));
-      const byId = new Map(allGames.map(function (f) { return [f.id, f]; }));
-      placementPlan.forEach(function (p) { if (p.actualId && byId.has(p.actualId)) byId.set(p.id, byId.get(p.actualId)); });
-      function reserve(f, time, court) {
-        f.time = time; f.court = court;
-        courtFree[court-1] = Math.max(courtFree[court-1], time + duration);
+      const byId = new Map(allGames.map(function (f) { return [f.id,f]; }));
+      placementPlan.forEach(function (p) { if (p.actualId && byId.has(p.actualId)) byId.set(p.id,byId.get(p.actualId)); });
+      let phaseStart = cup.schedule.start;
+      function reserve(f,time,court) {
+        f.time=time; f.court=court;
+        courtFree[court-1]=Math.max(courtFree[court-1],time+duration);
         f.teams.filter(Boolean).forEach(function (id) {
-          teamFree.set(id, Math.max(teamFree.get(id) || 0, time + 2*duration));
+          teamFree.set(id,Math.max(teamFree.get(id)||0,time+2*duration));
         });
       }
-      allGames.filter(function (f) { return Number.isFinite(f.time); }).forEach(function (f) {
-        const court = Number.isInteger(f.court) && f.court >= 1 && f.court <= count ? f.court : 1;
-        reserve(f, f.time, court);
-      });
-      function sourceReady(id, seen) {
+      function sourceReady(id,seen) {
         if (seen.has(id)) return Infinity;
         seen.add(id);
-        const f = byId.get(id);
+        const f=byId.get(id);
         if (!f) return Infinity;
-        if (Number.isFinite(f.time)) return f.time + 2*duration;
+        if (Number.isFinite(f.time)) return f.time+2*duration;
         if (f.status === 'bye') return f.sources
-          ? Math.max(cup.schedule.start, ...f.sources.map(function (s) { return sourceReady(s, new Set(seen)); }))
+          ? Math.max(cup.schedule.start,...f.sources.map(function (x) { return sourceReady(x,new Set(seen)); }))
           : cup.schedule.start;
+        if (f.status === 'done') return cup.schedule.start;
         return Infinity;
       }
-      const pending = allGames.filter(function (f) {
-        return f.status !== 'bye' && f.status !== 'done' && !Number.isFinite(f.time);
-      });
-      while (pending.length) {
-        let best = -1, bestTime = Infinity, bestCourt = 1;
-        pending.forEach(function (f, index) {
-          const dependencies = f.sources ? f.sources.map(function (id) { return sourceReady(id, new Set()); }) : [];
-          const teams = f.teams.filter(Boolean).map(function (id) { return teamFree.get(id) || 0; });
-          courtFree.forEach(function (free, court) {
-            const time = Math.max(free, cup.schedule.start, ...dependencies, ...teams);
-            if (time < bestTime) { best = index; bestTime = time; bestCourt = court+1; }
-          });
+      for (let phase=0; phase<3; phase++) {
+        const games=allGames.filter(function (f) { return cupPhase(f) === phase && f.status !== 'bye'; });
+        const fixed=games.filter(function (f) { return Number.isFinite(f.time); })
+          .sort(function (a,b) { return a.time-b.time; });
+        fixed.forEach(function (f) {
+          const court=Number.isInteger(f.court) && f.court>=1 && f.court<=count ? f.court : 1;
+          const teamReady=Math.max(0,...f.teams.filter(Boolean).map(function (id) { return teamFree.get(id)||0; }));
+          if (f.status !== 'done' && (f.time<phaseStart || f.time<courtFree[court-1] || f.time<teamReady)) {
+            delete f.time; delete f.court;
+          } else reserve(f,f.time,court);
         });
-        if (best === -1 || !Number.isFinite(bestTime)) break;
-        reserve(pending.splice(best, 1)[0], bestTime, bestCourt);
+        const pending=games.filter(function (f) { return f.status !== 'done' && !Number.isFinite(f.time); });
+        while (pending.length) {
+          let best=-1,bestTime=Infinity,bestCourt=1;
+          pending.forEach(function (f,index) {
+            const dependencies=(f.sources||[]).map(function (id) { return sourceReady(id,new Set()); });
+            const teams=f.teams.filter(Boolean).map(function (id) { return teamFree.get(id)||0; });
+            courtFree.forEach(function (free,court) {
+              const time=Math.max(free,phaseStart,...dependencies,...teams);
+              if (time<bestTime) { best=index; bestTime=time; bestCourt=court+1; }
+            });
+          });
+          if (best<0 || !Number.isFinite(bestTime)) break;
+          reserve(pending.splice(best,1)[0],bestTime,bestCourt);
+        }
+        phaseStart=pending.length ? Infinity :
+          Math.max(phaseStart,...games.filter(function (f) { return Number.isFinite(f.time); })
+            .map(function (f) { return f.time+duration; }));
       }
+    }
+    function cupManualPhaseValid(f,time) {
+      const duration=(cup.schedule ? cup.schedule.minutes : 30)*60000, phase=cupPhase(f);
+      const plan=cupEnsurePlacementPlan();
+      const games=cup.fixtures.concat(cupEnsurePlayoffPlan(),plan.filter(function (p) { return !p.actualId; }));
+      return games.every(function (other) {
+        if (other.id===f.id || !Number.isFinite(other.time) || other.status==='bye') return true;
+        const otherPhase=cupPhase(other);
+        return otherPhase<phase ? time>=other.time+duration :
+          otherPhase>phase ? time+duration<=other.time : true;
+      });
     }
     function cupScheduleRow(f) {
       const box = cupElement('div', undefined, 'cup-time');
@@ -1561,6 +1723,10 @@
           const time = input.value ? new Date(input.value).getTime() : NaN;
           if (Number.isFinite(time) && time < cup.schedule.start) {
             input.setCustomValidity('Kamptiden kan ikke være før turneringsstart.');
+            input.reportValidity(); input.value = cupLocalTime(f.time); input.setCustomValidity(''); return;
+          }
+          if (Number.isFinite(time) && !cupManualPhaseValid(f,time)) {
+            input.setCustomValidity('Gruppespill må være før sluttspill, og sluttspill før plasseringsspill.');
             input.reportValidity(); input.value = cupLocalTime(f.time); input.setCustomValidity(''); return;
           }
           if (Number.isFinite(time)) f.time = time; else delete f.time;
