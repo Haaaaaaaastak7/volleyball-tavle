@@ -1087,13 +1087,42 @@
         else f.status = 'ready';
       }); });
     }
+    function cupEnsurePlayoffPlan() {
+      if (!cup || cup.format !== 'both' || cup.rounds.length) return [];
+      if (Array.isArray(cup.playoffPlan)) return cup.playoffPlan;
+      const seeds = cup.qualifiers * cup.groups.length;
+      let size = 2; while (size < seeds) size *= 2;
+      const slots = cupSeedOrder(size).map(function (n) { return n <= seeds; });
+      const groupIds = cup.fixtures.filter(function (f) { return f.group !== null; }).map(function (f) { return f.id; });
+      const plan = [];
+      let previous = [], present = slots;
+      for (let round = 0; present.length > 1; round++) {
+        const next = [], nextPresent = [];
+        for (let i = 0; i < present.length; i += 2) {
+          const f = {
+            id: 'k'+round+'-'+(i/2), teams: [], group: null, round: round,
+            status: present[i] && present[i+1] ? 'waiting' : 'bye',
+            sources: round ? [previous[i], previous[i+1]] : groupIds.slice()
+          };
+          plan.push(f); next.push(f.id); nextPresent.push(Boolean(present[i] || present[i+1]));
+        }
+        previous = next; present = nextPresent;
+      }
+      cup.playoffPlan = plan;
+      return plan;
+    }
     function cupMaybeBracket() {
       if (cup.format !== 'both' || cup.rounds.length) return;
       const games = cup.fixtures.filter(function (f) { return f.group !== null; });
       if (!games.every(function (f) { return f.status === 'done'; })) return;
       const ranked = cup.groups.map(cupStandings); const seeds = [];
       for (let rank = 0; rank < cup.qualifiers; rank++) ranked.forEach(function (rows) { if (rows[rank]) seeds.push(rows[rank].id); });
+      const planned = new Map((cup.playoffPlan || []).map(function (f) { return [f.id, f]; }));
       cupBuildBracket(seeds);
+      cup.fixtures.forEach(function (f) {
+        const p = planned.get(f.id);
+        if (p && Number.isFinite(p.time) && f.status !== 'bye') { f.time = p.time; f.court = p.court; }
+      });
     }
     function cupElement(tag, text, className) {
       const el = document.createElement(tag);
@@ -1146,7 +1175,8 @@
       let slots = order.map(function (seed) { return seeds[seed - 1] || null; });
       const preview = cupElement('div', undefined, 'cup-preview');
       preview.appendChild(cupElement('h2', 'Foreløpig sluttspill'));
-      preview.appendChild(cupElement('p', 'Lag fra ferdigspilte grupper vises med navn. Andre plasser oppdateres når gruppene er ferdige.'));
+      const plan = cupEnsurePlayoffPlan();
+      preview.appendChild(cupElement('p', 'Tidene er foreløpige til gruppene er ferdige. Lag fra ferdigspilte grupper vises med navn.'));
       let matchNumber = 1;
       for (let round = 0; slots.length > 1; round++) {
         const box = cupElement('section', undefined, 'cup-box');
@@ -1158,6 +1188,8 @@
           const row = cupElement('div', undefined, 'cup-fixture');
           row.appendChild(cupElement('strong', (a || 'Friplass') + ' – ' + (b || 'Friplass')));
           row.appendChild(cupElement('span', a && b ? 'Kamp ' + number : 'Direkte videre'));
+          const scheduled = plan.find(function (f) { return f.id === 'k'+round+'-'+(i/2); });
+          if (scheduled && scheduled.status !== 'bye') row.appendChild(cupScheduleRow(scheduled));
           box.appendChild(row);
           next.push(a && b ? 'Vinner av kamp ' + number : a || b);
         }
@@ -1168,6 +1200,66 @@
     }
 
 
+
+    function cupEnsurePlacementPlan() {
+      if (!cup || !cup.placementEnabled || cup.format === 'groups') return [];
+      if (Array.isArray(cup.placementPlan)) return cup.placementPlan;
+      const plan = [];
+      function pool(start, count, sources, label) {
+        if (count < 2) return;
+        const matches = [];
+        const existing = (cup.placementPools || []).find(function (p) {
+          return p.start === start && p.end === start + count - 1;
+        });
+        for (let i = 0; i < Math.floor(count / 2); i++) {
+          const id = 'placement-'+start+'-'+count+'-'+i;
+          const f = { id: id, status: 'waiting', teams: [], sources: sources.slice(),
+            label: label+' · plass '+start+'–'+(start+count-1), number: i+1 };
+          if (existing && existing.matches[i]) {
+            const actual = cup.fixtures.find(function (x) { return x.id === existing.matches[i]; });
+            if (actual) {
+              f.actualId = actual.id;
+              if (Number.isFinite(actual.time)) { f.time = actual.time; f.court = actual.court; }
+            }
+          }
+          plan.push(f); matches.push(id);
+        }
+        const winners = Math.ceil(count / 2), losers = Math.floor(count / 2);
+        pool(start, winners, matches, 'Vinnere av plasseringsspill '+start+'–'+(start+count-1));
+        pool(start+winners, losers, matches, 'Tapere av plasseringsspill '+start+'–'+(start+count-1));
+      }
+      if (cup.format === 'both') {
+        const groupIds = cup.fixtures.filter(function (f) { return f.group !== null; }).map(function (f) { return f.id; });
+        let place = cup.qualifiers * cup.groups.length + 1;
+        const largest = Math.max(...cup.groups.map(function (g) { return g.teams.length; }));
+        for (let rank = cup.qualifiers; rank < largest; rank++) {
+          const count = cup.groups.filter(function (g) { return g.teams.length > rank; }).length;
+          pool(place, count, groupIds, 'Lag fra '+(rank+1)+'. plass i gruppene');
+          place += count;
+        }
+      }
+      const virtual = cup.rounds.length ? [] : cupEnsurePlayoffPlan();
+      const rounds = cup.rounds.length ? cup.rounds :
+        Array.from({ length: virtual.length ? Math.max(...virtual.map(function (f) { return f.round; }))+1 : 0 },
+          function (_, i) { return virtual.filter(function (f) { return f.round === i; }).map(function (f) { return f.id; }); });
+      const present = new Map(), allMain = cup.fixtures.concat(virtual);
+      rounds.forEach(function (round, index) {
+        let winners = 0, losers = 0;
+        round.forEach(function (id) {
+          const f = allMain.find(function (x) { return x.id === id; });
+          if (!f) return;
+          const count = index === 0 ? (f.status === 'bye' ? 1 : (f.teams.length ? f.teams.filter(Boolean).length : 2)) :
+            (f.sources || []).reduce(function (n, src) { return n + (present.get(src) || 0); }, 0);
+          if (count > 0) winners++;
+          if (count > 1) losers++;
+          present.set(id, count > 0 ? 1 : 0);
+        });
+        pool(winners+1, losers, round, 'Tapere av sluttspillrunde '+(index+1));
+      });
+      cup.placementPlan = plan;
+      return plan;
+    }
+
     function cupAddPlacementPool(teams, start, source) {
       if (!teams.length) return;
       if (teams.length === 1) { cup.placementRanks[teams[0]] = start; return; }
@@ -1177,6 +1269,11 @@
       for (let i = 0; i + 1 < teams.length; i += 2) {
         const f = cupFixture(id + '-' + (i / 2), [teams[i], teams[i+1]], null, null);
         f.placementPool = id;
+        const planned = (cup.placementPlan || []).find(function (p) { return p.id === 'placement-'+start+'-'+teams.length+'-'+(i/2); });
+        if (planned) {
+          planned.actualId = f.id;
+          if (Number.isFinite(planned.time)) { f.time = planned.time; f.court = planned.court; }
+        }
         cup.fixtures.push(f); pool.matches.push(f.id);
       }
       if (teams.length % 2) pool.bye = teams[teams.length - 1];
@@ -1230,10 +1327,22 @@
         const enable = cupElement('button', 'Aktiver plasseringsspill');
         enable.type = 'button';
         enable.addEventListener('click', function () {
-          cup.placementEnabled = true; cupAdvancePlacements(); cupSave(); renderCup();
+          cup.placementEnabled = true; cupEnsurePlacementPlan(); cupAdvancePlacements(); cupSchedule(); cupSave(); renderCup();
         });
         box.appendChild(enable);
         return box;
+      }
+      const upcoming = cupEnsurePlacementPlan().filter(function (p) { return !p.actualId; });
+      if (upcoming.length) {
+        const preview = cupElement('div', undefined, 'cup-preview');
+        preview.appendChild(cupElement('h3', 'Planlagte plasseringskamper'));
+        preview.appendChild(cupElement('p', 'Lagene vises når de er klare. Tid og bane er foreløpige.'));
+        upcoming.forEach(function (p) {
+          const row = cupElement('div', undefined, 'cup-fixture');
+          row.appendChild(cupElement('strong', p.label+' · kamp '+p.number));
+          row.appendChild(cupScheduleRow(p)); preview.appendChild(row);
+        });
+        box.appendChild(preview);
       }
       const pools = cup.placementPools || [];
       if (!pools.length) box.appendChild(cupElement('p', 'Plasseringskampene blir klare når lag er slått ut av sluttspillet.'));
@@ -1387,12 +1496,17 @@
       return { mode: mode, start: start, minutes: minutes, courts: courts };
     }
     function cupSchedule() {
-      if (!cup || !cup.schedule || cup.schedule.mode !== 'auto') return;
+      if (!cup) return;
+      const placementPlan = cupEnsurePlacementPlan();
+      if (!cup.schedule || cup.schedule.mode !== 'auto') return;
       const duration = cup.schedule.minutes * 60000;
       const count = cup.schedule.courts || 1;
       const courtFree = Array(count).fill(cup.schedule.start);
       const teamFree = new Map();
-      const byId = new Map(cup.fixtures.map(function (f) { return [f.id, f]; }));
+      const planned = cupEnsurePlayoffPlan();
+      const allGames = cup.fixtures.concat(planned, placementPlan.filter(function (p) { return !p.actualId; }));
+      const byId = new Map(allGames.map(function (f) { return [f.id, f]; }));
+      placementPlan.forEach(function (p) { if (p.actualId && byId.has(p.actualId)) byId.set(p.id, byId.get(p.actualId)); });
       function reserve(f, time, court) {
         f.time = time; f.court = court;
         courtFree[court-1] = Math.max(courtFree[court-1], time + duration);
@@ -1400,7 +1514,7 @@
           teamFree.set(id, Math.max(teamFree.get(id) || 0, time + 2*duration));
         });
       }
-      cup.fixtures.filter(function (f) { return Number.isFinite(f.time); }).forEach(function (f) {
+      allGames.filter(function (f) { return Number.isFinite(f.time); }).forEach(function (f) {
         const court = Number.isInteger(f.court) && f.court >= 1 && f.court <= count ? f.court : 1;
         reserve(f, f.time, court);
       });
@@ -1415,7 +1529,7 @@
           : cup.schedule.start;
         return Infinity;
       }
-      const pending = cup.fixtures.filter(function (f) {
+      const pending = allGames.filter(function (f) {
         return f.status !== 'bye' && f.status !== 'done' && !Number.isFinite(f.time);
       });
       while (pending.length) {
@@ -1490,7 +1604,7 @@
         if (!Number.isFinite(time) || !Number.isInteger(minutes) || minutes < 1 || minutes > 480 || !Number.isInteger(courtCount) || courtCount < 1 || courtCount > 32) return;
         if (mode.value === 'auto' && !window.confirm('Beregn nye tider for alle kamper som ikke er ferdige?')) return;
         cup.schedule = { mode: mode.value, start: time, minutes: minutes, courts: courtCount };
-        if (mode.value === 'auto') cup.fixtures.forEach(function (f) { if (f.status !== 'done') { delete f.time; delete f.court; } });
+        if (mode.value === 'auto') cup.fixtures.concat(cupEnsurePlayoffPlan(), (cup.placementPlan || []).filter(function (p) { return !p.actualId; })).forEach(function (f) { if (f.status !== 'done') { delete f.time; delete f.court; } });
         cupSchedule(); cupSave(); renderCup();
       });
       details.appendChild(form);
